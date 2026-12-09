@@ -145,9 +145,8 @@ Os_StackUsageType OSGetStackUsage(Os_StackObject stack, uint16 id) /* PRQA S 153
 StatusType OSCheckISRSource(uint32 source)
 /* PRQA S 1503 -- */
 {
-    /* PRQA S 4404 ++ */ /* VL_Os_AutosarBool */
+/* PRQA S 4404 ++ */ /* VL_Os_AutosarBool */
     StatusType osRet = FALSE;
-    /* PRQA S 4404 -- */
 
 /* OS263. */
 #if ((CFG_ISR2_MAX > 0) && (CFG_SC == OS_SC4))
@@ -166,7 +165,7 @@ StatusType OSCheckISRSource(uint32 source)
 #else
     (void)source;
 #endif
-
+/* PRQA S 4404 -- */
     return osRet;
 }
 #define OS_STOP_SEC_CODE

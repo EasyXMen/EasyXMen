@@ -22,8 +22,8 @@
  **
  ***********************************************************************************************************************/
 
-#ifndef OS_TRUSTED_FUNCTION_H
-#define OS_TRUSTED_FUNCTION_H
+#ifndef OS_TRUSTEDFUNC_H
+#define OS_TRUSTEDFUNC_H
 
 /* =================================================== inclusions =================================================== */
 #include "Os_TrustedFunc_CfgData.h"
@@ -55,6 +55,23 @@ extern void
     Os_TrustedFuncCallerCheck(StatusType errType, uint32 whoHook, Os_SCBType* pScb, Os_ProtectionReturnType* Ret);
 #define OS_STOP_SEC_CODE
 #include "Os_MemMap.h"
+
+#if (OS_SC4 == CFG_SC)
+#define OS_START_SEC_CODE
+#include "Os_MemMap.h"
+/**
+ * @brief              Checks whether the timing protection violator is the trusted function caller
+ * @param[in]          pScb: Pointer to the System Control Block
+ * @param[in]          osWhoHook: Violation source (OS_TMPROT_HOOK_TASK / OS_TMPROT_HOOK_ISR)
+ * @return             TRUE: violator is the trusted function caller; FALSE: otherwise
+ * @synchronous        TRUE
+ * @reentrant          TRUE
+ * @trace              -
+ */
+extern boolean Os_TrustedFuncIsTpCaller(const Os_SCBType* pScb, uint32 osWhoHook);
+#define OS_STOP_SEC_CODE
+#include "Os_MemMap.h"
+#endif
 #endif
 
 #endif

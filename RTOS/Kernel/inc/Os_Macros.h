@@ -201,12 +201,12 @@
 /**
  * @brief Determine if the memory area is readable.
  */
+/* PRQA S 3472 ++ */ /* VL_Os_3472 */
 #define OSMEMORY_IS_READABLE(Number) OS_BIT_GET(Number, OS_READBIT)
 
 /**
  * @brief Determine if the memory area is writable.
  */
-/* PRQA S 3472 ++ */ /* VL_Os_3472 */
 #define OSMEMORY_IS_WRITEABLE(Number) OS_BIT_GET(Number, OS_WRITEBIT)
 
 /**

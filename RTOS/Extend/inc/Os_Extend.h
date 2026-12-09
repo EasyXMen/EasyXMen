@@ -118,18 +118,6 @@ void OSCheckCPUInformation(void);
 #define OS_START_SEC_CODE
 #include "Os_MemMap.h"
 /**
- * @brief          Shell processing commands.
- * @reentrant      FALSE
- * @synchronous    FALSE
- * @trace          -
- */
-extern void OSShellhandler(void); /* PRQA S 1753, 1501 */ /* VL_Os_1753, VL_Os_1501 */
-#define OS_STOP_SEC_CODE
-#include "Os_MemMap.h"
-
-#define OS_START_SEC_CODE
-#include "Os_MemMap.h"
-/**
  * @brief          Get global time (top-level API for users).
  * @return         Os_TimerTickType
  * @retval         Return the global time in hardware ticks.

@@ -851,7 +851,7 @@ OS_LOCAL void Os_AppTerminateIsrProc(Os_IsrType isrId)
                 if (i < (pScb->IntNestISR2 - 2u)) /* PRQA S 1891 */ /* VL_Os_1891 */
                 {
                     /* PRQA S 3432 ++ */                                 /* VL_Os_3432 */
-                    OS_HAL_PROCESS_NESTED_ISR_STACK(i); /* PRQA S 2743 */ /* VL_Os_2743 */
+                    OS_HAL_PROCESS_NESTED_ISR_STACK(i); /* PRQA S 2743, 2841, 2843 */ /* VL_Os_2743, VL_Os_2841, VL_Os_2843 */
                     /* PRQA S 3432 -- */
                 }
 
@@ -911,8 +911,6 @@ OS_LOCAL void Os_TerminateISRObjectHandler(const Os_IsrType* appIsrRef, Os_IsrTy
 #include "Os_MemMap.h"
 #endif
 
-#define OS_START_SEC_CODE
-#include "Os_MemMap.h"
 OS_LOCAL_INLINE OS_ALWAYS_INLINE void Os_ApplReleaseAllResource(Os_SCBType* pScb, Os_TaskType taskId)
 {
 #if (CFG_INTERNAL_RESOURCE_MAX > 0U)
@@ -928,8 +926,6 @@ OS_LOCAL_INLINE OS_ALWAYS_INLINE void Os_ApplReleaseAllResource(Os_SCBType* pScb
     }
 #endif
 }
-#define OS_STOP_SEC_CODE
-#include "Os_MemMap.h"
 
 #if (CFG_SPINLOCK_MAX > 0U)
 OS_LOCAL_INLINE OS_ALWAYS_INLINE void Os_ApplReleaseAllSpinlock(Os_SCBType* pScb, Os_TCBType* pTcb)
@@ -1769,9 +1765,9 @@ void Os_TerminateApplication
                 Os_IsrType isrId = pScb->SysRunningIsrCat2Id;
                 /* PRQA S 2743, 3442, 0306, 1006 ++ */ /* VL_Os_2743, VL_Os_3442, VL_Os_0306, VL_Os_1006 */
                 /* PRQA S 1431, 1290, 4424, 1021 ++ */ /* VL_Os_1431, VL_Os_1290, VL_Os_4424, VL_Os_1021 */
-                /* PRQA S 1520, 1753, 1512, 1513 ++ */ /* VL_Os_1520, VL_Os_1753, VL_Os_1512, VL_Os_1513 */
+                /* PRQA S 1520, 1753, 1512, 1513, 3138 ++ */ /* VL_Os_1520, VL_Os_1753, VL_Os_1512, VL_Os_1513, VL_Os_3138 */
                 OS_HAL_ISR2_EPILOGUE_KILL_ISR(isrId);
-                /* PRQA S 1520, 1753, 1512, 1513 -- */
+                /* PRQA S 1520, 1753, 1512, 1513, 3138 -- */
                 /* PRQA S 1431, 1290, 4424, 1021 -- */
                 /* PRQA S 2743, 3442, 0306, 1006 -- */
             }
@@ -2156,10 +2152,10 @@ ApplicationType GetApplicationID(void)
 /**
  * Internal implementation of OS service:CheckObjectOwnership
  */
-/* PRQA S 3450 ++ */ /* VL_Os_3450 */
+/* PRQA S 3450, 3206 ++ */ /* VL_Os_3450, VL_Os_3206 */
 OS_LOCAL ApplicationType
     Os_CheckObjectOwnership(const Os_SCBType* pScb, ObjectTypeType objectType, AppObjectId objectId)
-/* PRQA S 3450 -- */
+/* PRQA S 3450, 3206 -- */
 {
     ApplicationType applId = INVALID_OSAPPLICATION;
 

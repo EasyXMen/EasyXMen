@@ -35,6 +35,9 @@
 #include "Std_Types.h"
 
 /*=======[M A C R O S]========================================================*/
+/* Interrupt Service Provider */
+#define OS_ARCH_INT_CPU0            (0x00000000U)
+#define OS_ARCH_INT_CPU1            (0x00000001U)
 
 /* Nested Vectored Interrupt Controller(NVIC) */
 #define OS_IRQ_ID_OFFSET        (16U)
@@ -195,6 +198,53 @@
 #define OS_ISR_FTM7_Fault_ADDR         (OS_IRQ_ID_OFFSET + 145) /**< FTM7 Fault interrupt */
 #define OS_ISR_FTM7_Ovf_Reload_ADDR    (OS_IRQ_ID_OFFSET + 146) /**< FTM7 Counter overflow and Reload interrupt */
 
+/* Time protection. */
+#if (TRUE == CFG_TIMING_PROTECTION_ENABLE)
+/******************************************************************************/
+/*
+ * Brief                <Disable all interrupts except for those related to time protection.>
+ * ServiceId            <None>
+ * Sync/Async           <Synchronous>
+ * Reentrancy           <Non Reentrant>
+ * Param-Name[in]       <None>
+ * Param-Name[out]      <None>
+ * Param-Name[in/out]   <None>
+ * Return               <None>
+ * PreCondition         <None>
+ * CallByAPI            <Os_DisableAllInterrupts,Os_SuspendAllInterrupts>
+ * REQ ID               <None>
+ */
+/******************************************************************************/
+/* PRQA S 3449, 3451 ++ */ /* VL_Os_3449, VL_Os_3451 */
+#define OS_START_SEC_CODE
+#include "Os_MemMap.h"
+extern void Os_Hal_DisableAllInt_ButTimingProtInt(Os_CoreIdType CoreId);
+#define OS_STOP_SEC_CODE
+#include "Os_MemMap.h"
+/* PRQA S 3449, 3451 --*/
+/******************************************************************************/
+/*
+ * Brief                <Enable all interrupts except for the time protection interrupt.>
+ * ServiceId            <None>
+ * Sync/Async           <Synchronous>
+ * Reentrancy           <Non Reentrant>
+ * Param-Name[in]       <None>
+ * Param-Name[out]      <None>
+ * Param-Name[in/out]   <None>
+ * Return               <None>
+ * PreCondition         <None>
+ * CallByAPI            <Os_EnableAllInterrupts,Os_ResumeAllInterrupts>
+ * REQ ID               <None>
+ */
+/******************************************************************************/
+/* PRQA S 3449, 3451 ++ */ /* VL_Os_3449, VL_Os_3451 */
+#define OS_START_SEC_CODE
+#include "Os_MemMap.h"
+extern void Os_Hal_EnableAllInt_ButTimingProtInt(Os_CoreIdType CoreId);
+#define OS_STOP_SEC_CODE
+#include "Os_MemMap.h"
+/* PRQA S 3449, 3451 --*/
+#endif /* TRUE == CFG_TIMING_PROTECTION_ENABLE */
 #endif /* OS_MCU_IRQ_H */
 
 /*=======[E N D   O F   F I L E]==============================================*/

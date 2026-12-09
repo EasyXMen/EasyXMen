@@ -908,9 +908,9 @@ void ActivateTaskAsyn(TaskType TaskID) /* PRQA S 1532 */ /* VL_QAC_OneFunRef */
 /**
  * This service causes the termination of the calling task.
  */
-/* PRQA S 6070, 3006, 1503, 3408, 1512 ++ */ /* VL_MTR_Os_STCAL, VL_Os_3006, VL_QAC_NoUsedApi, VL_Os_3408, VL_Os_1512 */
+/* PRQA S 6070, 3006, 1503, 3408, 1512, 1532 ++ */ /* VL_MTR_Os_STCAL, VL_Os_3006, VL_QAC_NoUsedApi, VL_Os_3408, VL_Os_1512, VL_QAC_OneFunRef */
 StatusType TerminateTask(void)
-/* PRQA S 6070, 3006, 1503, 3408, 1512 -- */
+/* PRQA S 6070, 3006, 1503, 3408, 1512, 1532 -- */
 {
     /* PRQA S 2742, 2880, 3138, 2741, 3141 ++ */ /* VL_Os_PlatformDef */
     /* PRQA S 1006 ++ */                         /* VL_Os_1006 */
@@ -1081,8 +1081,6 @@ StatusType GetTaskID(TaskRefType TaskID)
 #include "Os_MemMap.h"
 
 #if (FALSE == RTE_USER_MODE)
-#define OS_START_SEC_CODE
-#include "Os_MemMap.h"
 /**
  * If a higher-priority task is ready, the internal
  *                       resource of the task is released, the current task
@@ -1119,8 +1117,6 @@ OS_LOCAL_INLINE OS_ALWAYS_INLINE void Os_Schedule(Os_SCBType* pScb) /* PRQA S 30
 
     OS_HAL_EXIT_CRITICAL();
 }
-#define OS_STOP_SEC_CODE
-#include "Os_MemMap.h"
 #endif
 
 #if (FALSE == RTE_USER_MODE)
@@ -1436,8 +1432,6 @@ void Os_SetTaskToWait(Os_SCBType* pScb, TaskType runningTaskId)
 #include "Os_MemMap.h"
 
 #if (TRUE == CFG_MEMORY_PROTECTION_ENABLE)
-#define OS_START_SEC_CODE
-#include "Os_MemMap.h"
 /**
  * Memory Protection for Task
  */
@@ -1448,7 +1442,7 @@ OS_LOCAL_INLINE OS_ALWAYS_INLINE void Os_MemProtTaskMap(Os_SCBType* pScb, Os_Tas
     if (pScb->SysAppId != pScb->SysRunningAppId)
     {
         Os_ApplicationType appId = Os_TaskCfg[taskId].ObjAppCfg->HostApp;
-        Os_Hal_MemProtTaskMap(taskId, appId); /* PRQA S 1520 */ /* VL_Os_1520 */
+        Os_Hal_MemProtTaskMap(taskId, appId); /* PRQA S 1520, 1431, 4424 */ /* VL_Os_1520, VL_Os_1431, VL_Os_4424 */
     }
     else
     {
@@ -1456,8 +1450,6 @@ OS_LOCAL_INLINE OS_ALWAYS_INLINE void Os_MemProtTaskMap(Os_SCBType* pScb, Os_Tas
         Os_Hal_MemProtKernelMap(); /* PRQA S 2743*/ /* VL_Os_2743*/
     }
 }
-#define OS_STOP_SEC_CODE
-#include "Os_MemMap.h"
 #endif
 
 #define OS_START_SEC_CODE
@@ -1587,7 +1579,9 @@ void Os_SwitchTask(Os_CoreIdType coreId)
 
 #define OS_START_SEC_CODE
 #include "Os_MemMap.h"
+/* PRQA S 1505 ++ */ /* VL_Os_1505 */
 void Os_UpdateHighPrioTask(Os_SCBType* pScb)
+/* PRQA S 1505 -- */
 {
     pScb->SysHighPrio   = Os_GetHighPrio(pScb->QueueMg);
     pScb->SysHighTaskId = Os_ReadyQueueGetFirst(pScb->QueueMg, pScb->SysHighPrio);

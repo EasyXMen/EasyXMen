@@ -77,40 +77,6 @@ extern void Os_FaultRecordSysRuntimeInform(const Os_SCBType* pScb, StatusType er
 #define OS_STOP_SEC_CODE
 #include "Os_MemMap.h"
 
-#define OS_START_SEC_CODE
-#include "Os_MemMap.h"
-/**
- * @brief              Getter function for the exception context.
- * @param[out]         context: Current exception context.
- * @return             StatusType
- * @retval             E_OK : No error
- * @retval             E_OS_ILLEGAL_ADDRESS: The parameter pointer is NULL
- * @retval             E_OS_CALLEVEL: Call level at wrong context
- * @synchronous        TRUE
- * @reentrant          TRUE
- * @trace              -
- */
-extern StatusType Os_GetExceptionContext(Os_ExceptionContextRefType context);
-#define OS_STOP_SEC_CODE
-#include "Os_MemMap.h"
-
-#define OS_START_SEC_CODE
-#include "Os_MemMap.h"
-/**
- * @brief              Setter function for the exception context.
- * @param[in]          context: Context to set.
- * @return             StatusType
- * @retval             E_OK : No error
- * @retval             E_OS_ILLEGAL_ADDRESS: The parameter pointer is NULL
- * @retval             E_OS_CALLEVEL: Call level at wrong context
- * @synchronous        TRUE
- * @reentrant          TRUE
- * @trace              -
- */
-extern StatusType Os_SetExceptionContext(const Os_ExceptionContextType* context);
-#define OS_STOP_SEC_CODE
-#include "Os_MemMap.h"
-
 #endif
 
 #define OS_START_SEC_CODE

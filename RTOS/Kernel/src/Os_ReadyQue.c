@@ -145,11 +145,13 @@ Os_PriorityType Os_GetHighPrio(const Os_ReadyQueueManageType* queueMg)
 /**
  * insert a priority to ready Queue
  */
+/* PRQA S 1532 ++ */ /* VL_QAC_OneFunRef */
 void Os_ReadyQueueInsert(
     const Os_ReadyQueueManageType* queueMg,
     Os_TaskType                    object,
     Os_CallLevelType               level,
     Os_PriorityType                prio)
+/* PRQA S 1532 -- */
 {
     switch (level)
     {
@@ -225,7 +227,9 @@ void Os_ReadyQueueInsert(
 /**
  * remove a priority from ready Queue
  */
+/* PRQA S 1532 ++ */ /* VL_QAC_OneFunRef */
 void Os_ReadyQueueRemove(const Os_ReadyQueueManageType* queueMg, Os_PriorityType prio)
+/* PRQA S 1532 -- */
 {
 /*make the prio related with the calling task */
 #if ((OS_BCC1 == CFG_CC) || (OS_ECC1 == CFG_CC))

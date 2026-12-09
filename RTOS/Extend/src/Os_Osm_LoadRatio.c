@@ -122,19 +122,15 @@ void Os_StartLoadRatio(Os_SCBType* pScb)
 #define OS_STOP_SEC_CODE
 #include "Os_MemMap.h"
 
-#define OS_START_SEC_CODE
-#include "Os_MemMap.h"
 /**
  * Get the gap tick value.
  */
 /* PRQA S 3450 ++ */ /* VL_Os_3450 */
-static Os_TimerTickType Os_GetTickGap(Os_TimerTickType startTicks, Os_TimerTickType curTicks)
+OS_LOCAL_INLINE OS_ALWAYS_INLINE Os_TimerTickType Os_GetTickGap(Os_TimerTickType startTicks, Os_TimerTickType curTicks)
 /* PRQA S 3450 -- */
 {
     return curTicks - startTicks;
 }
-#define OS_STOP_SEC_CODE
-#include "Os_MemMap.h"
 
 #define OS_START_SEC_CODE
 #include "Os_MemMap.h"
@@ -142,7 +138,7 @@ static Os_TimerTickType Os_GetTickGap(Os_TimerTickType startTicks, Os_TimerTickT
  * Save the average, maximum and minimum value of the load rate.
  */
 /* PRQA S 3450 ++ */ /* VL_Os_3450 */
-static void Os_SaveLoadRatio(Os_LoadRatioRefType ObjloadRatio, uint32 loadRatio)
+OS_LOCAL void Os_SaveLoadRatio(Os_LoadRatioRefType ObjloadRatio, uint32 loadRatio)
 /* PRQA S 3450 -- */
 {
     const Os_SCBType* pScb        = Os_GetCurrentContext();
@@ -190,6 +186,7 @@ void Os_CalcLoadRatio(Os_TimerTickType curTicks)
     Os_LoadRatioRefType        Os_TaskLoadRatio    = Os_LoadRatioMonitor->Os_TaskLoadRatio;
     Os_LoadRatioRefType        Os_IsrLoadRatio     = Os_LoadRatioMonitor->Os_IsrLoadRatio;
     Os_TimerTickType           totalTicks = Os_GetTickGap(Os_LoadRatioMonitor->Os_CpuLoadRatio.startTicks, curTicks);
+    Os_TimerTickType           startTicks = Os_Hal_GetHwTimerTicks(coreId);
 
     /* PRQA S 4391, 1258 ++ */ /* VL_Os_4391, VL_Os_ConstToIntegral */
     if (totalTicks >= OS_MS_TO_TICKS(OS_LOAD_RATIO_CALC_INTERVAL))
@@ -213,22 +210,30 @@ void Os_CalcLoadRatio(Os_TimerTickType curTicks)
         for (i = taskStartRange; i < taskEndRange; i++)
         {
             objTotalTicks = Os_TaskLoadRatio[i].totalTicks;
-            /* PRQA S 4461, 3120, 2834 ++ */ /* VL_Os_4461, VL_QAC_MagicNum, VL_Os_2834 */
-            loadRatio = (uint32)((objTotalTicks * 10000u) / totalTicks);
-            /* PRQA S 4461, 3120, 2834 -- */
-            Os_TaskLoadRatio[i].totalTicks = 0ULL;
+            if (objTotalTicks > 0ULL)
+            {
+                /* PRQA S 4461, 3120, 2834 ++ */ /* VL_Os_4461, VL_QAC_MagicNum, VL_Os_2834 */
+                loadRatio = (uint32)((objTotalTicks * 10000u) / totalTicks);
+                /* PRQA S 4461, 3120, 2834 -- */
+                Os_TaskLoadRatio[i].totalTicks = 0ULL;
 
-            Os_SaveLoadRatio(&Os_TaskLoadRatio[i], loadRatio);
+                Os_SaveLoadRatio(&Os_TaskLoadRatio[i], loadRatio);
+            }
+            Os_TaskLoadRatio[i].startTicks = startTicks;
         }
         for (i = isrStartRange; i < isrEndRange; i++)
         {
             objTotalTicks = Os_IsrLoadRatio[i].totalTicks;
-            /* PRQA S 4461, 3120, 2834 ++ */ /* VL_Os_4461, VL_QAC_MagicNum, VL_Os_2834 */
-            loadRatio = (uint32)((objTotalTicks * 10000u) / totalTicks);
-            /* PRQA S 4461, 3120, 2834 -- */
-            Os_IsrLoadRatio[i].totalTicks = 0ULL;
+            if (objTotalTicks > 0ULL)
+            {
+                /* PRQA S 4461, 3120, 2834 ++ */ /* VL_Os_4461, VL_QAC_MagicNum, VL_Os_2834 */
+                loadRatio = (uint32)((objTotalTicks * 10000u) / totalTicks);
+                /* PRQA S 4461, 3120, 2834 -- */
+                Os_IsrLoadRatio[i].totalTicks = 0ULL;
 
-            Os_SaveLoadRatio(&Os_IsrLoadRatio[i], loadRatio);
+                Os_SaveLoadRatio(&Os_IsrLoadRatio[i], loadRatio);
+            }
+            Os_IsrLoadRatio[i].startTicks = startTicks;
         }
         /* Add the system load rate deviation to the load rate of the system clock. */
         /* PRQA S 3120 ++ */ /* VL_QAC_MagicNum*/
@@ -236,15 +241,7 @@ void Os_CalcLoadRatio(Os_TimerTickType curTicks)
         /* PRQA S 3120 -- */
         Os_SaveLoadRatio(&Os_LoadRatioMonitor->Os_CpuLoadRatio, loadRatio);
 
-        Os_LoadRatioMonitor->Os_CpuLoadRatio.startTicks = Os_Hal_GetHwTimerTicks(coreId);
-        for (i = taskStartRange; i < taskEndRange; i++)
-        {
-            Os_TaskLoadRatio[i].startTicks = Os_LoadRatioMonitor->Os_CpuLoadRatio.startTicks;
-        }
-        for (i = isrStartRange; i < isrEndRange; i++)
-        {
-            Os_IsrLoadRatio[i].startTicks = Os_LoadRatioMonitor->Os_CpuLoadRatio.startTicks;
-        }
+        Os_LoadRatioMonitor->Os_CpuLoadRatio.startTicks = startTicks;
     }
 
     return;

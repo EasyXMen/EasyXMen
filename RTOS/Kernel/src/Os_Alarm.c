@@ -798,8 +798,6 @@ OS_LOCAL StatusType Os_SetAbsAlarm(AlarmType alarmId, TickType start, TickType c
 #endif
 
 #if (FALSE == RTE_USER_MODE)
-#define OS_START_SEC_CODE
-#include "Os_MemMap.h"
 /**
  * The system service GetAlarmBase reads the alarm base
  *                       characteristics. The return value <Info
@@ -813,8 +811,6 @@ OS_LOCAL_INLINE OS_ALWAYS_INLINE void Os_GetAlarmBase(AlarmType alarmId, AlarmBa
     Info->MinCycle        = pCounterCfg->CounterMinCycle;
     Info->TicksPerBase    = pCounterCfg->CounterTicksPerBase;
 }
-#define OS_STOP_SEC_CODE
-#include "Os_MemMap.h"
 #endif
 
 #define OS_START_SEC_CODE
@@ -1495,3 +1491,4 @@ StatusType SetAbsAlarm(AlarmType AlarmID, TickType start, TickType cycle)
 #endif
 
 /*=======[E N D   O F   F I L E]==============================================*/
+/* PRQA S 0553 EOF */ /* VL_QAC_UnUsedFiles */

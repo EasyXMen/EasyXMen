@@ -158,6 +158,7 @@ OS_LOCAL_INLINE OS_ALWAYS_INLINE ApplicationType Os_GetObjectAppID(ObjectTypeTyp
     }
     return appId;
 }
+
 /**
  * @brief              This service returns the current state of an OS-Application.
  * @param[in]          application: Application ID.

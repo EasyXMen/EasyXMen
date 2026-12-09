@@ -243,9 +243,7 @@ void Os_InitEvent(void)
                 /* PRQA S 4342 -- */
             }
 
-/* PRQA S 3332 ++ */ /* VL_Os_3332 */
-#if ((TRUE == CFG_EVENT_RESPONSE_TIME_MONITOR) || (TRUE == CFG_EVENT_RESPONSE_RATE_MONITOR))
-            /* PRQA S 3332 -- */
+#if (TRUE == CFG_EVENT_RESPONSE_TIME_MONITOR) /* PRQA S 3332 */ /* VL_Os_3332 */
             /* PRQA S 4342 ++ */ /* VL_Os_4342 */
             Os_InitMonitorEvent((Os_TaskType)i);
             /* PRQA S 4342 -- */
@@ -256,8 +254,6 @@ void Os_InitEvent(void)
 #define OS_STOP_SEC_CODE
 #include "Os_MemMap.h"
 
-#define OS_START_SEC_CODE
-#include "Os_MemMap.h"
 /**
  * Bitwise comparison.
  */
@@ -272,11 +268,7 @@ OS_LOCAL_INLINE OS_ALWAYS_INLINE StatusType Os_EventBitCompare(EventMaskType eve
 
     return err;
 }
-#define OS_STOP_SEC_CODE
-#include "Os_MemMap.h"
 
-#define OS_START_SEC_CODE
-#include "Os_MemMap.h"
 /**
  * Safety check when the GetEvent function is called.
  */
@@ -314,12 +306,8 @@ OS_LOCAL_INLINE OS_ALWAYS_INLINE StatusType Os_GetEventSafetyCheck(Os_CoreIdType
     UNUSED_PARAMETER(curCoreId);
     return err;
 }
-#define OS_STOP_SEC_CODE
-#include "Os_MemMap.h"
 
 #if (OS_STATUS_EXTENDED == CFG_STATUS)
-#define OS_START_SEC_CODE
-#include "Os_MemMap.h"
 /**
  * Safety check when the WaitEvent function is called.
  */
@@ -358,11 +346,7 @@ OS_LOCAL_INLINE OS_ALWAYS_INLINE StatusType Os_WaitEventSafetyCheck(const Os_SCB
     }
     return err;
 }
-#define OS_STOP_SEC_CODE
-#include "Os_MemMap.h"
 
-#define OS_START_SEC_CODE
-#include "Os_MemMap.h"
 /**
  * Check the validity of the arguments.
  */
@@ -381,11 +365,7 @@ OS_LOCAL_INLINE OS_ALWAYS_INLINE StatusType Os_GetEventParamCheck(TaskType taskI
 
     return err;
 }
-#define OS_STOP_SEC_CODE
-#include "Os_MemMap.h"
 
-#define OS_START_SEC_CODE
-#include "Os_MemMap.h"
 /**
  * Safety check when the ClearEvent function is called.
  */
@@ -413,11 +393,7 @@ OS_LOCAL_INLINE OS_ALWAYS_INLINE StatusType Os_ClearEventSafetyCheck(const Os_SC
 
     return err;
 }
-#define OS_STOP_SEC_CODE
-#include "Os_MemMap.h"
 
-#define OS_START_SEC_CODE
-#include "Os_MemMap.h"
 /**
  * Safety check when the SetEvent function is called.
  */
@@ -443,12 +419,8 @@ OS_LOCAL_INLINE OS_ALWAYS_INLINE StatusType Os_SetEventSafetyCheck(TaskType task
 
     return err;
 }
-#define OS_STOP_SEC_CODE
-#include "Os_MemMap.h"
 #endif
 
-#define OS_START_SEC_CODE
-#include "Os_MemMap.h"
 /**
  * Performs task frame safety checks for SetEvent function
  */
@@ -469,8 +441,6 @@ OS_LOCAL_INLINE OS_ALWAYS_INLINE StatusType Os_SetEventFrameCheck(TaskType taskI
     }
     return err;
 }
-#define OS_STOP_SEC_CODE
-#include "Os_MemMap.h"
 
 #if (OS_AUTOSAR_CORES > 1)
 #define OS_START_SEC_CODE
@@ -505,7 +475,7 @@ StatusType Os_RpcCall_SetEvent(Os_CoreIdType ownerCore, Os_RpcSyncType syncType,
         .InPara[0]    = (uint32)taskId,
         .InPara[1]    = (uint32)(mask & OS_EVENT_32_MSAK_SIZE),
         /* PRQA S 0691, 3120 ++ */ /* VL_Os_0691, VL_QAC_MagicNum */
-        .InPara[2] = (uint32)(mask << 32u),
+        .InPara[2] = (uint32)(mask >> 32u),
         /* PRQA S 0691, 3120 -- */
     };
     /* PRQA S 0704 -- */
@@ -721,7 +691,7 @@ OS_LOCAL void Os_WaitEvent(EventMaskType mask, Os_SCBType* pScb) /* PRQA S 3006*
     OS_HAL_EXIT_CRITICAL();
 
 #if (TRUE == CFG_EVENT_RESPONSE_TIME_MONITOR) /* PRQA S 3332 */ /* VL_Os_3332 */
-    Os_MonitorEventEndTime(runningTaskId, mask);
+    Os_MonitorEventEndTime(runningTaskId);
 #endif
 }
 #define OS_STOP_SEC_CODE
@@ -833,7 +803,7 @@ OS_LOCAL void Os_WaitAllEvents(EventMaskType mask, Os_SCBType* pScb) /* PRQA S 3
     OS_HAL_EXIT_CRITICAL();
 
 #if (TRUE == CFG_EVENT_RESPONSE_TIME_MONITOR) /* PRQA S 3332 */ /* VL_Os_3332 */
-    Os_MonitorEventEndTime(runningTaskId, mask);
+    Os_MonitorEventEndTime(runningTaskId);
 #endif
 }
 #define OS_STOP_SEC_CODE
@@ -1041,13 +1011,6 @@ StatusType ClearEvent(EventMaskType Mask)
 #endif
         {
             OS_HAL_ENTRY_CRITICAL();
-#if (TRUE == CFG_EVENT_RESPONSE_TIME_MONITOR) /* PRQA S 3332 */ /* VL_Os_3332 */
-            Os_MonitorEventResponseTime(pScb->SysRunningTaskId, Mask);
-#endif
-#if (TRUE == CFG_EVENT_RESPONSE_RATE_MONITOR) /* PRQA S 3332 */ /* VL_Os_3332 */
-            Os_MonitorEventResponseRate(pScb->SysRunningTaskId, Mask);
-#endif
-
             Os_ECB[pScb->SysRunningTaskId]->SetEventMask &= (~Mask);
             OS_HAL_EXIT_CRITICAL();
         }
@@ -1097,14 +1060,16 @@ StatusType Os_SetEvent(TaskType taskId, EventMaskType mask)
 #endif
     {
         OS_HAL_ENTRY_CRITICAL();
-        /* Standard Status */
+#if (TRUE == CFG_EVENT_RESPONSE_RATE_MONITOR) /* PRQA S 3332 */ /* VL_Os_3332 */
+        if (0u != (Os_ECB[taskId]->SetEventMask & mask))
+        {
+            OS_EVENT_RESPONSE_RATE_HOOK(taskId, Os_ECB[taskId]->SetEventMask & mask);
+        }
+#endif
         Os_ECB[taskId]->SetEventMask |= mask;
 
 #if (TRUE == CFG_EVENT_RESPONSE_TIME_MONITOR) /* PRQA S 3332 */ /* VL_Os_3332 */
         Os_MonitorEventStartTime(taskId, mask);
-#endif
-#if (TRUE == CFG_EVENT_RESPONSE_RATE_MONITOR) /* PRQA S 3332 */ /* VL_Os_3332 */
-        Os_AddEventResponseNum(taskId, mask);
 #endif
 
         Os_EventMaskType SetEventMask  = Os_ECB[taskId]->SetEventMask;

@@ -145,9 +145,9 @@ OS_LOCAL void Os_InitScb(Os_SCBType* pScb, Os_CoreIdType coreId)
  * The user can call this  system service to start the
  *                     operating system in a specific mode.
  */
-/* PRQA S 1503, 3006, 6070, 3408, 1512 ++ */ /* VL_QAC_NoUsedApi, VL_Os_3006, VL_MTR_Os_STCAL, VL_Os_3408, VL_Os_1512 */
+/* PRQA S 1503, 3006, 6070, 3408, 1512, 1532 ++ */ /* VL_QAC_NoUsedApi, VL_Os_3006, VL_MTR_Os_STCAL, VL_Os_3408, VL_Os_1512, VL_QAC_OneFunRef */
 void StartOS(AppModeType Mode)
-/* PRQA S 1503, 3006, 6070, 3408, 1512 -- */
+/* PRQA S 1503, 3006, 6070, 3408, 1512, 1532 -- */
 {
     StatusType err = E_OK;
 

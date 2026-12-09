@@ -171,6 +171,28 @@ OS_LOCAL AccessType Os_CheckObjMemAccess(
     ObjectType             objId);
 #define OS_STOP_SEC_CODE
 #include "Os_MemMap.h"
+
+/**
+ * @brief           Determines whether the memory region access is permitted
+ * @param[in]       pMemRegion: Pointer to the memory region object descriptor
+ * @param[in]       startAddress: Start address of the memory area to check
+ * @param[in]       endAddress: End address of the memory area to check
+ * @param[in]       pAccess: Reference for returning the access permission result
+ * @return          boolean
+ * @retval          TRUE: Access check passed; FALSE: Access check failed
+ * @synchronous     TRUE
+ * @reentrant       TRUE
+ * @trace           -
+ */
+#define OS_START_SEC_CODE
+#include "Os_MemMap.h"
+OS_LOCAL boolean Os_CheckMemRegionAccess(
+    const Os_MemoryRegionObjType* pMemRegion,
+    MemoryStartAddressType        startAddress,
+    MemoryStartAddressType        endAddress,
+    AccessRefType                 pAccess);
+#define OS_STOP_SEC_CODE
+#include "Os_MemMap.h"
 #endif /* OS_MPROT_REGION_CFG_ENABLE == TRUE */
 
 #define OS_START_SEC_CODE
@@ -1107,7 +1129,9 @@ OS_LOCAL AccessType
 
 #if (OS_MPROT_REGION_CFG_ENABLE == TRUE)
     uint16 appId = Os_GetObjectAppID(OS_OBJECT_ISR, (Os_AppObjectId)IsrId);
+    /* PRQA S 4424, 1431 ++ */ /* VL_Os_4424, VL_Os_1431 */
     access       = Os_CheckObjMemAccess(pScb, address, size, appId, OS_OBJECT_ISR, IsrId);
+    /* PRQA S 4424, 1431 -- */
 #else
     /*the access area is on the ram*/
     /* PRQA S 0306 ++ */ /* VL_Os_0306 */
@@ -1330,7 +1354,9 @@ OS_LOCAL AccessType
 
 #if (OS_MPROT_REGION_CFG_ENABLE == TRUE)
     uint16 appId = Os_GetObjectAppID(OS_OBJECT_TASK, (Os_AppObjectId)taskId);
+    /* PRQA S 4424, 1431 ++ */ /* VL_Os_4424, VL_Os_1431 */
     access       = Os_CheckObjMemAccess(pScb, address, size, appId, OS_OBJECT_TASK, taskId);
+    /* PRQA S 4424, 1431 -- */
 #else
     /*the access area is on the ram*/
     /* PRQA S 0306 ++ */ /* VL_Os_0306 */
@@ -1473,7 +1499,7 @@ OS_LOCAL boolean Os_CheckMemRegionAccess(
 
     if ((NULL_PTR != pMemRegion) && (0U != pMemRegion->regionsNum))
     {
-        for (uint8 i = 0; i < pMemRegion->regionsNum; i++)
+        for (uint8 i = 0U; i < pMemRegion->regionsNum; i++)
         {
             const Os_MemoryRegionAttrType* pRegion = pMemRegion->regionsRef[i];
             /* Check if the requested address range is within this region */
@@ -1501,6 +1527,7 @@ OS_LOCAL boolean Os_CheckMemRegionAccess(
  * This function find out the according access right of
  *                      task on the assigned memory area
  */
+/* PRQA S 6040 ++ */ /* VL_MTR_Os_STPAR */
 OS_LOCAL AccessType Os_CheckObjMemAccess(
     const Os_SCBType*      pScb,
     MemoryStartAddressType address,
@@ -1508,6 +1535,7 @@ OS_LOCAL AccessType Os_CheckObjMemAccess(
     uint16                 appId,
     ObjectTypeType         objType,
     ObjectType             objId)
+/* PRQA S 6040 -- */
 {
     AccessType             access        = (AccessType)OS_NO_PERMISSION;
     boolean                readWriteFlag = FALSE;

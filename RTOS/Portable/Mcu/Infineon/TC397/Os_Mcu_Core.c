@@ -796,19 +796,17 @@ void Os_Hal_CheckCPUInformation(void) /* PRQA S 1532 */ /* VL_QAC_OneFunRef */
 
     /* PRQA S 3678, 3120 ++ */ /* VL_Os_3678, VL_QAC_MagicNum */
     const uint32 DeviceIDAddress[OS_MCU_DEVICE_NUMBER] = {
-        /*CPU1_CPU_ID,CPU2_CPU_ID,CPU3_CPU_ID, CPU4_CPU_ID, CPU5_CPU_ID, STM0_ID*/
-        0xF883FE18UL,
-        0xF885FE18UL,
-        0xF887FE18UL,
-        0xF889FE18UL,
-        0xF88DFE18UL,
-        0xF0000008UL,
-        /* STM1_ID,    STM2_ID,   PMU0_ID,  SMU_ID,   LMU_MODID*/
-        0xF0000108UL,
-        0xF0000208UL,
-        0xF8038508UL,
-        0xF0036808UL,
-        0xF8700808UL};
+        0xF883FE18UL,    /* CPU1_CPU_ID */
+        0xF885FE18UL,    /* CPU2_CPU_ID */
+        0xF887FE18UL,    /* CPU3_CPU_ID */
+        0xF889FE18UL,    /* CPU4_CPU_ID */
+        0xF88DFE18UL,    /* CPU5_CPU_ID */
+        0xF0001008UL,    /* STM0_ID */
+        0xF0001108UL,    /* STM1_ID */
+        0xF0001208UL,    /* STM2_ID */
+        0xF8038508UL,    /* PMU0_ID */
+        0xF0036808UL,    /* SMU_ID */
+        0xF8100008UL};   /* LMU_MODID */
     const uint32 DeviceIDValue[OS_MCU_DEVICE_NUMBER] = {
         0x00C0C021UL,
         0x00C0C021UL,
@@ -820,7 +818,7 @@ void Os_Hal_CheckCPUInformation(void) /* PRQA S 1532 */ /* VL_QAC_OneFunRef */
         0x0000C007UL,
         0x00E6C001UL,
         0x0089C001UL,
-        0x0088C003UL};
+        0x0088C002UL};
     /* PRQA S 3678, 3120 -- */
 
     if (Os_Kernel_GetSysLevel() != OS_LEVEL_MAIN)

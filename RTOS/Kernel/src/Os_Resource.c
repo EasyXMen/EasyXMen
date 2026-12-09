@@ -287,7 +287,7 @@ void Os_InitResource(void)
 {
     Os_CoreIdType coreId = Os_GetCoreIdLocal();
 #if ((TRUE == CFG_TIMING_PROTECTION_ENABLE) || (TRUE == CFG_USERESSCHEDULER))
-    Os_SCBType* pScb = Os_GetSystemContext(coreId);
+    Os_SCBType* pScb = Os_GetSystemContext(coreId);     /* PRQA S 3678 */ /* VL_Os_3678 */
 #endif
 
     if ((uint32)Os_CfgStdResourceMax_Inf[coreId] > 0U)
@@ -380,7 +380,7 @@ OS_LOCAL void Os_ResourceTmPortInit(const Os_SCBType* pScb)
     Os_ResourceType stdResIdEnd   = Os_StdResIdRange[coreId].StdResEnd;
     uint32          isrMaxNum = (uint32)Os_IsrIdRange[coreId].Isr2.IsrEnd - (uint32)Os_IsrIdRange[coreId].Isr2.IsrStart;
 
-    if (TRUE == Os_CfgTprot_Inf[coreId])
+    if (TRUE == Os_CfgTprot_Inf[coreId])  /* PRQA S 1881 */ /* VL_Os_AutosarBool */
     {
         Os_RCB[stdResIdStard]->TmProtResBgtTask = NULL_PTR;
         Os_RCB[stdResIdStard]->TmProtResBgtIsr  = NULL_PTR;
@@ -409,8 +409,51 @@ OS_LOCAL void Os_ResourceTmPortInit(const Os_SCBType* pScb)
 #include "Os_MemMap.h"
 #endif
 
+#if ((TRUE == CFG_TIMING_PROTECTION_ENABLE) && (OS_SC4 == CFG_SC) && (CFG_TRUSTED_SYSTEM_SERVICE_MAX > 0U))
 #define OS_START_SEC_CODE
 #include "Os_MemMap.h"
+/**
+ * Resets the resource occupancy held by the given task. Called after the task
+ * timing protection node list is cleared by trusted function delayed protection,
+ * so that RCB state stays consistent with the node lists.
+ */
+void Os_ResReleaseOccupiedByTask(Os_TaskType taskId) /* PRQA S 1532 */ /* VL_QAC_OneFunRef */
+{
+    const Os_TCBType* pTcb = Os_TCB[taskId];
+    uint8             idx;
+
+    /* The task keeps the ids of the resources it holds in its own stack. */
+    for (idx = 0U; idx < pTcb->TaskResCount; idx++)
+    {
+        Os_RCB[pTcb->TaskResourceStack[idx]]->WhichTaskOccupy = OS_TASK_INVALID; /* PRQA S 4342 */ /* VL_Os_4342 */
+    }
+}
+#define OS_STOP_SEC_CODE
+#include "Os_MemMap.h"
+
+#define OS_START_SEC_CODE
+#include "Os_MemMap.h"
+/**
+ * Resets the resource occupancy held by the given ISR after its timing
+ * protection node list is cleared by trusted function delayed protection.
+ */
+void Os_ResReleaseOccupiedByIsr(Os_IsrType isrId) /* PRQA S 1532 */ /* VL_QAC_OneFunRef */
+{
+    const Os_ICBType* pIcb = Os_ICB[isrId];
+    Os_ResourceType   idx;
+
+    /* The ISR keeps the ids of the resources it holds in its own stack. */
+    /* PRQA S 1297, 4527 ++ */ /* VL_Os_1297, VL_Os_4527*/
+    for (idx = 0U; idx < pIcb->IsrC2ResCount; idx++)
+    {
+        Os_RCB[pIcb->IsrC2ResourceStack[idx]]->WhichIsrOccupy = INVALID_ISR;
+    }
+    /* PRQA S 1297, 4527 -- */
+}
+#define OS_STOP_SEC_CODE
+#include "Os_MemMap.h"
+#endif
+
 /**
  * Save the runtime environment and sequence of GetResource.
  */
@@ -429,11 +472,7 @@ OS_LOCAL_INLINE OS_ALWAYS_INLINE void
     pTCB->TaskCriticalZoneCount                              = pTCB->TaskCriticalZoneCount + 1u;
 #endif
 }
-#define OS_STOP_SEC_CODE
-#include "Os_MemMap.h"
 
-#define OS_START_SEC_CODE
-#include "Os_MemMap.h"
 /**
  * Resume the runtime environment and sequence of Resource.
  */
@@ -449,11 +488,7 @@ OS_LOCAL_INLINE OS_ALWAYS_INLINE void Os_ResumeResourceByTaskOrder(Os_TCBType* p
 #endif
     Os_RCB[resId]->SaveLevel = OS_LEVEL_MAIN;
 }
-#define OS_STOP_SEC_CODE
-#include "Os_MemMap.h"
 
-#define OS_START_SEC_CODE
-#include "Os_MemMap.h"
 /**
  * Save the runtime environment and sequence of GetResource.
  */
@@ -474,11 +509,7 @@ OS_LOCAL_INLINE OS_ALWAYS_INLINE void
     pICB->Isr2CriticalZoneCount                              = pICB->Isr2CriticalZoneCount + 1u;
 #endif
 }
-#define OS_STOP_SEC_CODE
-#include "Os_MemMap.h"
 
-#define OS_START_SEC_CODE
-#include "Os_MemMap.h"
 /**
  * Resume the runtime environment and sequence of Resource.
  */
@@ -496,8 +527,6 @@ OS_LOCAL_INLINE OS_ALWAYS_INLINE void Os_ResumeResourceByIsr2Order(Os_ICBType* p
 #endif
     Os_RCB[resId]->SaveLevel = OS_LEVEL_MAIN;
 }
-#define OS_STOP_SEC_CODE
-#include "Os_MemMap.h"
 
 #define OS_START_SEC_CODE
 #include "Os_MemMap.h"
@@ -604,7 +633,9 @@ OS_LOCAL void Os_GetResourceByInterrupt(const Os_SCBType* pScb, Os_ICBType* pICB
 /**
  * Release resources of type OS_RES_OCCUPIED_BY_TASK at the task level.
  */
+/* PRQA S 6030 ++ */ /* VL_MTR_Os_STMIF */
 OS_LOCAL StatusType Os_ReleaseResourceByTask(const Os_SCBType* pScb, ResourceType resId)
+/* PRQA S 6030 -- */
 {
     Os_TCBType*     pTCB = pScb->SysRunningTCB;
     Os_PriorityType prio = Os_ResourceCfg[resId].Ceiling;
@@ -620,6 +651,11 @@ OS_LOCAL StatusType Os_ReleaseResourceByTask(const Os_SCBType* pScb, ResourceTyp
     }
 /*res and spinlock should together release as LIFO order*/
 #if (CFG_SPINLOCK_MAX > 0U)
+    else if (0U == pTCB->TaskCriticalZoneCount)
+    {
+        /* Defensive check: avoid unsigned underflow of 'TaskCriticalZoneCount - 1u'. */
+        err = E_OS_NOFUNC;
+    }
     /* PRQA S 1881 ++ */ /* VL_Os_AutosarBool */
     else if (
         (pTCB->TaskCriticalZoneType[pTCB->TaskCriticalZoneCount - 1u] != OS_OBJECT_RESOURCE)
@@ -661,6 +697,11 @@ OS_LOCAL StatusType Os_ReleaseResourceByTaskOrInterrupt(Os_SCBType* pScb, Resour
     }
 /*res and spinlock should together release as LIFO order*/
 #if (CFG_SPINLOCK_MAX > 0U)
+    else if (0U == pTCB->TaskCriticalZoneCount)
+    {
+        /* Defensive check: avoid unsigned underflow of 'TaskCriticalZoneCount - 1u'. */
+        err = E_OS_NOFUNC;
+    }
     /* PRQA S 1881 ++ */ /* VL_Os_AutosarBool */
     else if (
         (pTCB->TaskCriticalZoneType[pTCB->TaskCriticalZoneCount - 1u] != OS_OBJECT_RESOURCE)
@@ -699,6 +740,11 @@ OS_LOCAL StatusType Os_ReleaseResourceByInterrupt(const Os_SCBType* pScb, Resour
     }
 /*res and spinlock should together release as LIFO order*/
 #if (CFG_SPINLOCK_MAX > 0U)
+    else if (0U == pICB->Isr2CriticalZoneCount)
+    {
+        /* Defensive check: avoid unsigned underflow of 'Isr2CriticalZoneCount - 1u'. */
+        err = E_OS_NOFUNC;
+    }
     /* PRQA S 1881 ++ */ /* VL_Os_AutosarBool */
     else if (
         (pICB->Isr2CriticalZoneType[pICB->Isr2CriticalZoneCount - 1u] != OS_OBJECT_RESOURCE)
@@ -925,17 +971,19 @@ StatusType Os_GetResource(Os_SCBType* pScb, ResourceType resId)
     switch (Os_ResourceCfg[resId].ResourceOccupyType)
     {
     case OS_RES_OCCUPIED_BY_TASK:
+        /* A task-only resource must never be occupied at ISR2 level, otherwise the TCB of the
+         * preempted task would be corrupted. This check shall not depend on CFG_STATUS. */
+        if (OS_LEVEL_ISR2 == pScb->SysOsLevel) /* PRQA S 1881 */ /* VL_Os_AutosarBool */
+        {
+            err = E_OS_ACCESS;
+        }
 #if (OS_STATUS_EXTENDED == CFG_STATUS)
-        if (Os_TaskCfg[pScb->SysRunningTaskId].TaskPriority > Os_ResourceCfg[resId].Ceiling)
+        else if (Os_TaskCfg[pScb->SysRunningTaskId].TaskPriority > Os_ResourceCfg[resId].Ceiling)
         {
             err = E_OS_ACCESS;
         }
-        else if (OS_LEVEL_ISR2 == pScb->SysOsLevel)
-        {
-            err = E_OS_ACCESS;
-        }
-        else
 #endif
+        else
         {
             Os_GetResourceByTask(pScb, resId);
             OSRtiSaveTaskLockerId(resId, pScb->SysRunningTaskId); /* PRQA S 3138, 3141 */ /* VL_Os_PlatformNoDef */
@@ -1175,3 +1223,4 @@ void Os_ReleaseInternalResource(const Os_SCBType* pScb, Os_TaskType taskId) /* P
 #endif
 
 /*=======[E N D   O F   F I L E]==============================================*/
+/* PRQA S 0553 EOF */ /* VL_QAC_UnUsedFiles */

@@ -994,6 +994,9 @@
 /* Clear the status register of the ISR id */
 #define OS_CLRISRSTR(isrId) OS_INTERRUPT_CLEARREQ(Os_IsrCfg[isrId].IsrSrc)
 
+#define OS_INTERRUPT_TRIGGER(isrId) OS_INTERRUPT_SETREQ(Os_IsrCfg[Os_GetObjLocalId(isrId)].IsrSrc)
+#define OS_INTERRUPT_CLEAR(isrId)   OS_INTERRUPT_CLEARREQ(Os_IsrCfg[Os_GetObjLocalId(isrId)].IsrSrc)
+
 /* cpu0 = bit0 set to 1, ..., DMA = bit3 set to 1 */
 /* Request an interrupt service to the specified core. */
 #define OS_INTERRUPT_SRB_SETREQ(core) OS_MCU_INT_SRB0 = ((uint32)1u << (uint32)(core))

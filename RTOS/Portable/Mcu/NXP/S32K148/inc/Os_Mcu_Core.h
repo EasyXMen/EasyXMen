@@ -32,22 +32,30 @@
 /*=======[I N C L U D E S]====================================================*/
 
 #include "Os_Types.h"
-#include "Os_Arch_Mpu.h"
 
 /*=======[M A C R O S]========================================================*/
-#define OS_ADDRESS_IS_IN_ALL_RAM(Address, Size)                                                     \
-    ((((uint32)Os_MemProtKnAddrCfg.OsKernelAddr.pSRamStart <= (Address))                            \
-      && ((uint32)Os_MemProtKnAddrCfg.OsKernelAddr.pSRamEnd >= ((Address) + (Size))))               \
-     || (((uint32)Os_MemProtKnAddrCfg.OsKernelAddr.pDtcmStart <= (Address))                         \
-         && ((uint32)Os_MemProtKnAddrCfg.OsKernelAddr.pDtcmEnd >= ((Address) + (Size)))))
+/* Unique physical identifier of the execution unit */
+#define OS_MCU_PHYCORE_0    (0x0u)
 
-#define OS_ADDRESS_IS_IN_OTHER_APP(Address, Size, coreId, appsuborID)                               \
+#define OS_HAL_ADDRESS_IS_IN_ALL_RAM(Address, Size)                                                     \
+    ((((uint32)Os_MemProtKnAddrCfg.OsKernelAddr.pSRamStart <= (Address))                            \
+      && ((uint32)Os_MemProtKnAddrCfg.OsKernelAddr.pSRamEnd >= ((Address) + (Size)))))              
+
+#define OS_HAL_ADDRESS_IS_IN_OTHER_APP(Address, Size, coreId, appsuborID)                               \
     (((uint32)Os_MemProtKnAddrCfg.OsKernelAddr.pSRamStart <= (Address))                             \
-     && ((uint32)Os_Core_App_DAddr[coreId].APP_ADDR_START >= ((Address) + (Size))))                 \
-        || (((uint32)Os_Core_App_DAddr[coreId].APP_ADDR_END <= (Address))                           \
+     && ((uint32)Os_Core_App_DAddr[coreId].AppAddrStart >= ((Address) + (Size))))                 \
+        || (((uint32)Os_Core_App_DAddr[coreId].AppAddrEnd <= (Address))                           \
             && ((uint32)Os_MemProtKnAddrCfg.OsKernelAddr.pPeripheralEnd >= ((Address) + (Size))))   \
-        || (((uint32)Os_App_DAddr[appsuborID].APP_ADDR_START <= (Address))                          \
-            && ((uint32)Os_App_DAddr[appsuborID].APP_ADDR_END >= ((Address) + (Size))))
+        || (((uint32)Os_App_DAddr[appsuborID].AppAddrStart <= (Address))                          \
+            && ((uint32)Os_App_DAddr[appsuborID].AppAddrEnd >= ((Address) + (Size))))
+
+#define OS_HAL_ADDRESS_IS_NOT_IN_OTHER_APP(address, size, coreId, appId)                          \
+    ((((uint32)Os_MemProtKnAddrCfg.OsKernelAddr.pSRamStart <= (address))                          \
+      && ((uint32)Os_Core_App_DAddr[coreId].AppAddrStart >= ((address) + (size))))                \
+     || (((uint32)Os_Core_App_DAddr[coreId].AppAddrEnd <= (address))                              \
+         && ((uint32)Os_MemProtKnAddrCfg.OsKernelAddr.pSRamEnd >= ((address) + (size))))          \
+     || (((uint32)Os_App_DAddr[appId].AppAddrStart <= (address))                                  \
+         && ((uint32)Os_App_DAddr[appId].AppAddrEnd >= ((address) + (size)))))
 
 /*=======[T Y P E   D E F I N I T I O N S]====================================*/
 

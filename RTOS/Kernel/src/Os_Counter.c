@@ -134,7 +134,9 @@ void Os_InitCounter(void)
  * Calculate the absolute ticks that baseTick add the
  *                       offset
  */
+/* PRQA S 1505 ++ */  /* VL_Os_1505 */
 Os_TickType Os_CalcAbsTicks(Os_TickType baseTick, Os_TickType offset, Os_CounterType counterId)
+/* PRQA S 1505 -- */
 {
     Os_TickType counterAbsTicks;
     /* PRQA S 3120 ++ */ /* VL_QAC_MagicNum */
@@ -369,9 +371,9 @@ StatusType IncrementCounter(CounterType CounterID)
 /**
  * Get current counter value
  */
-/* PRQA S 1503,3006,3408,6070,1512 ++ */ /* VL_QAC_NoUsedApi,VL_Os_3006,VL_Os_3408,VL_MTR_Os_STCAL,VL_Os_1512 */
+/* PRQA S 1503,3006,3408,6070,1512, 1532 ++ */ /* VL_QAC_NoUsedApi,VL_Os_3006,VL_Os_3408,VL_MTR_Os_STCAL,VL_Os_1512, VL_QAC_OneFunRef */
 StatusType GetCounterValue(CounterType CounterID, TickRefType Value)
-/* PRQA S 1503,3006,3408,6070,1512 -- */
+/* PRQA S 1503,3006,3408,6070,1512, 1532 -- */
 {
     /* PRQA S 2742, 2880, 3138, 2741, 3141 ++ */ /* VL_Os_PlatformDef */
     /* PRQA S 1006 ++ */                         /* VL_Os_1006 */
@@ -460,9 +462,9 @@ StatusType GetCounterValue(CounterType CounterID, TickRefType Value)
  * Get elapsed counter value
  */
 /* PRQA S 1503,6030,3408 ++ */ /* VL_QAC_NoUsedApi, VL_MTR_Os_STMIF, VL_Os_3408 */
-/* PRQA S 3006,6070,1512 ++ */ /* VL_Os_3006, VL_MTR_Os_STCAL, VL_Os_1512 */
+/* PRQA S 3006,6070,1512, 1532 ++ */ /* VL_Os_3006, VL_MTR_Os_STCAL, VL_Os_1512, VL_QAC_OneFunRef */
 StatusType GetElapsedValue(CounterType CounterID, TickRefType Value, TickRefType ElapsedValue)
-/* PRQA S 3006,6070,1512 -- */
+/* PRQA S 3006,6070,1512, 1532 -- */
 /* PRQA S 1503,6030,3408 -- */
 {
     /* PRQA S 2742, 2880, 3138, 2741, 3141 ++ */ /* VL_Os_PlatformDef */

@@ -460,6 +460,11 @@ Os_CoreIdType Os_Mcu_GetPhyCoreIdFromLog(Os_CoreIdType logCoreId)
 void Os_Hal_CheckCPUInformation(void)
 /* PRQA S 1532 -- */
 {
+    /* Processor ID Register */
+    while (OS_MCU_PID_REG_VALUE != OS_ARCH_REG_READ(OS_ARCH_PID_NUM))
+    {
+        /* Check failed */
+    }
 }
 #define OS_STOP_SEC_CODE
 #include "Os_MemMap.h"

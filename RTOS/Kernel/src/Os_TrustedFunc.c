@@ -32,6 +32,7 @@
 #include "Os_Kernel.h"
 #include "Os_Arti.h"
 #include "Os_ReadyQue.h"
+#include "Os_Tprot.h"
 
 /* ===================================================== macros ===================================================== */
 
@@ -379,5 +380,46 @@ void Os_TrustedFuncCallerCheck(StatusType errType, uint32 whoHook, Os_SCBType* p
 }
 #define OS_STOP_SEC_CODE
 #include "Os_MemMap.h"
+
+#if (OS_SC4 == CFG_SC)
+#define OS_START_SEC_CODE
+#include "Os_MemMap.h"
+/**
+ * Check whether the timing protection violator is the trusted function caller.
+ * Only the caller entity is allowed to be handled by the delay protection;
+ * violations of other preempted entities must go through the normal hook path.
+ */
+/* PRQA S 1532 ++ */ /* VL_QAC_OneFunRef */
+boolean Os_TrustedFuncIsTpCaller(const Os_SCBType* pScb, uint32 osWhoHook)
+/* PRQA S 1532 -- */
+{
+    const Os_TrustedFuncTpDataDef* trustedFuncTp = &pScb->Os_TrustedFuncTp;
+    uint8   nest   = trustedFuncTp->TrustedFuncNest;
+    boolean retVal = FALSE;
+
+    if ((0U != nest) && (CFG_TRUSTED_SYSTEM_SERVICE_MAX >= nest))
+    {
+        uint32 caller = trustedFuncTp->TrustedFuncCaller[nest - 1U];
+
+        /* PRQA S 4304, 4522 ++ */ /* VL_Os_AutosarBool, VL_Os_4522 */
+        if (OS_TMPROT_HOOK_TASK == osWhoHook)
+        {
+            retVal = (boolean)(((caller & OS_TRUSTED_FUNCTION_ISR2_BIT) == 0U) &&
+                               (caller == (uint32)pScb->SysRunningTaskId));
+        }
+        else
+        {
+            Os_IsrType isrId = pScb->SysIsrNestQueue[pScb->IntNestISR2 - OS_TMPROT_TARGET_ISR_OFFSET];
+            retVal = (boolean)(((caller & OS_TRUSTED_FUNCTION_ISR2_BIT) != 0U) &&
+                               (caller == (uint32)(OS_TRUSTED_FUNCTION_ISR2_BIT | isrId)));
+        }
+        /* PRQA S 4304, 4522 -- */
+    }
+    return retVal;
+}
+#define OS_STOP_SEC_CODE
+#include "Os_MemMap.h"
+#endif
+
 #endif
 /* PRQA S 0553 EOF */ /* VL_QAC_UnUsedFiles */

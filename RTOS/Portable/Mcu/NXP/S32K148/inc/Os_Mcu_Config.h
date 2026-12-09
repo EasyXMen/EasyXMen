@@ -57,8 +57,9 @@
 /* SC3 MACROS define region start */
 /* only SC3 need to define! */
 /* Choose Which MPU to use. Arch-MPU or external MCU-MPU. */
-#define OS_MCU_EXTERNAL_MPU_USED                            (FALSE)
+#define OS_MCU_EXTERNAL_MPU_USED                            (TRUE)
 #define OS_MCU_MPU_REGION_USEMAX_NUM                        (9u)
+#define OS_MCU_CFG_REGION_NUM   (16U)
 /* SC3 MACROS define region end */
 
 /*=======[T Y P E   D E F I N I T I O N S]====================================*/
@@ -70,6 +71,12 @@
 #define OS_START_SEC_CODE
 #include "Os_MemMap.h"
 extern Os_CoreIdType Os_Hal_GetCoreID(void);
+#define OS_STOP_SEC_CODE
+#include "Os_MemMap.h"
+
+#define OS_START_SEC_CODE
+#include "Os_MemMap.h"
+extern uint32 Os_Mcu_GetFault(void);
 #define OS_STOP_SEC_CODE
 #include "Os_MemMap.h"
 

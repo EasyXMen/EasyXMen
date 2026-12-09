@@ -284,6 +284,17 @@ OS_LOCAL StatusType Os_GetSpinlockCheck(const Os_SCBType* pScb, SpinlockIdType s
         /*Os_00691*/
         err = E_OS_NESTING_DEADLOCK;
     }
+#if (TRUE == CFG_USERESSCHEDULER)
+    /* PRQA S 1881, 4342, 2004 ++ */ /* VL_Os_AutosarBool, VL_Os_4342, VL_Os_2004 */
+    else if (
+        (OS_LEVEL_ISR2 == pScb->SysOsLevel)
+        && (LOCK_WITH_RES_SCHEDULER == pSpinlockCfg->SpinlockMethod))
+    /* PRQA S 1881, 4342, 2004 -- */
+    {
+        /* RES_SCHEDULER can only be occupied by tasks, ISR2 shall not request this lock method. */
+        err = E_OS_ACCESS;
+    }
+#endif
     return err;
 }
 #define OS_STOP_SEC_CODE
@@ -372,7 +383,13 @@ OS_LOCAL void Os_MethodLock(Os_SCBType* pScb, SpinlockIdType spinlockId)
 
     case LOCK_WITH_RES_SCHEDULER:
 #if (TRUE == CFG_USERESSCHEDULER)
-        (void)Os_GetResource(pScb, pScb->ScheduleResId);
+        /* PRQA S 1881 ++ */ /* VL_Os_AutosarBool */
+        if (OS_LEVEL_TASK == pScb->SysOsLevel)
+        {
+            /* RES_SCHEDULER is a task-only resource, and ISR2 can not be preempted by tasks. */
+            (void)Os_GetResource(pScb, pScb->ScheduleResId);
+        }
+        /* PRQA S 1881 -- */
 #endif
         break;
 
@@ -417,7 +434,14 @@ OS_LOCAL void Os_MethodRelease(Os_SCBType* pScb, SpinlockIdType spinlockId)
 
     case LOCK_WITH_RES_SCHEDULER:
 #if (TRUE == CFG_USERESSCHEDULER)
-        (void)Os_ReleaseResource(pScb, pScb->ScheduleResId);
+        /* PRQA S 1881 ++ */ /* VL_Os_AutosarBool */
+        if (OS_LEVEL_TASK == pScb->SysOsLevel)
+        {
+            /* Shall be symmetric with Os_MethodLock, otherwise the RES_SCHEDULER would be
+             * released without being occupied. */
+            (void)Os_ReleaseResource(pScb, pScb->ScheduleResId);
+        }
+        /* PRQA S 1881 -- */
 #endif
         break;
 

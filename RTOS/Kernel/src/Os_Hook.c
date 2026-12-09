@@ -186,7 +186,7 @@ void Os_CallPreTaskHook(Os_SCBType* pScb) /* PRQA S 1532 */ /* VL_QAC_OneFunRef 
 #include "Os_MemMap.h"
 #endif
 
-#if (TRUE == CFG_PRETASKHOOK)
+#if (TRUE == CFG_POSTTASKHOOK)
 #define OS_START_SEC_CODE
 #include "Os_MemMap.h"
 /**

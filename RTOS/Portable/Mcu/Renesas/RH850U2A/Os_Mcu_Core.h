@@ -34,6 +34,8 @@
 #include "Os_Types.h"
 #include "Os_Mcu_Config.h"
 /*=======[M A C R O S]========================================================*/
+#define OS_MCU_PID_REG_VALUE (0x7840700UL)
+
 #define PERIPHERAL_START (uint8*)OS_MCU_PERIPH_ADDR_START
 #define PERIPHERAL_END   (uint8*)OS_MCU_PERIPH_ADDR_END
 

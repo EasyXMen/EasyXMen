@@ -29,6 +29,7 @@
 #include "Os_Resource.h"
 #include "Os_Interrupt.h"
 #include "Os_ProtectHook.h"
+#include "Os_TrustedFunc.h"
 #include "Os_Kernel.h"
 #include "Os_Err.h"
 
@@ -98,6 +99,22 @@ OS_LOCAL boolean Os_TpNodeInsert(Os_TpNodeType** HeadAddr, Os_TpNodeType* pNode)
 OS_LOCAL boolean Os_TpNodeDelete(Os_TpNodeType** HeadAddr, Os_TpNodeType* pNode);
 #define OS_STOP_SEC_CODE
 #include "Os_MemMap.h"
+
+#if ((OS_SC4 == CFG_SC) && (CFG_TRUSTED_SYSTEM_SERVICE_MAX > 0U))
+#define OS_START_SEC_CODE
+#include "Os_MemMap.h"
+/**
+ * @brief           Removes every node from the given timing protection list
+ * @param[inout]    HeadAddr: Address of the list head pointer
+ * @return          void
+ * @synchronous     TRUE
+ * @reentrant       FALSE
+ * @trace           -
+ */
+OS_LOCAL void Os_TpClearNodeList(Os_TpNodeType** HeadAddr);
+#define OS_STOP_SEC_CODE
+#include "Os_MemMap.h"
+#endif
 
 #define OS_START_SEC_CODE
 #include "Os_MemMap.h"
@@ -401,6 +418,24 @@ OS_LOCAL boolean Os_TpNodeDelete(Os_TpNodeType** HeadAddr, Os_TpNodeType* pNode)
 #define OS_STOP_SEC_CODE
 #include "Os_MemMap.h"
 
+#if ((OS_SC4 == CFG_SC) && (CFG_TRUSTED_SYSTEM_SERVICE_MAX > 0U))
+#define OS_START_SEC_CODE
+#include "Os_MemMap.h"
+/**
+ * Remove every node from the given timing protection list.
+ */
+OS_LOCAL void Os_TpClearNodeList(Os_TpNodeType** HeadAddr)
+{
+    while (NULL_PTR != *HeadAddr)
+    {
+        (void)Os_TpNodeDelete(HeadAddr, *HeadAddr);
+    }
+    return;
+}
+#define OS_STOP_SEC_CODE
+#include "Os_MemMap.h"
+#endif
+
 #define OS_START_SEC_CODE
 #include "Os_MemMap.h"
 /**
@@ -479,7 +514,7 @@ OS_LOCAL void Os_TmProtTaskNodeDelete(Os_CoreIdType coreId, Os_TCBType* pTcb, Os
         if (NULL_PTR == pTcb->taskTpHead)
         {
             pTcb->taskTpStatus = TP_READY;
-            Os_TpSetCompare(coreId, OS_HAL_TP_MAX_INCREMENT_VALUE, TP_FOR_NONE);
+            Os_TpSetCompare(coreId, OS_HAL_TP_MAX_INCREMENT_VALUE, TP_FOR_NONE);    /* PRQA S 1257 */ /* VL_Os_1257 */
         }
         else
         {
@@ -557,7 +592,7 @@ OS_LOCAL void Os_TmProtIsrNodeDelete(Os_CoreIdType coreId, Os_ICBType* pIcb, Os_
         if (NULL_PTR == pIcb->isrTpHead)
         {
             pIcb->isrTpStatus = TP_READY;
-            Os_TpSetCompare(coreId, OS_HAL_TP_MAX_INCREMENT_VALUE, TP_FOR_NONE);
+            Os_TpSetCompare(coreId, OS_HAL_TP_MAX_INCREMENT_VALUE, TP_FOR_NONE);	/* PRQA S 1257 */ /* VL_Os_1257 */
         }
         else
         {
@@ -592,7 +627,7 @@ void Os_TpResetAndSuspend(const Os_SCBType* pScb)
         pTpNode               = &(pTcb->taskTpNode[TP_EXE]);
         pTpNode->TpEndTime    = pTpNode->osTpBudget;
         Os_TpMonitor[coreId].Os_TpTimeStamp += Os_Hal_TpGetTimePass(coreId);
-        Os_TpSetCompare(coreId, OS_HAL_TP_MAX_INCREMENT_VALUE, TP_FOR_NONE);
+        Os_TpSetCompare(coreId, OS_HAL_TP_MAX_INCREMENT_VALUE, TP_FOR_NONE);	/* PRQA S 1257 */ /* VL_Os_1257 */
     }
     return;
 }
@@ -642,7 +677,7 @@ void Os_TpSupend(const Os_SCBType* pScb, Os_TpMonitoredType MonitoredType)
             {
                 pTcb->taskTpStatus = TP_SUSPEND;
                 Os_TpTaskUpsetTimeStamp(coreId, pTcb);
-                Os_TpSetCompare(coreId, OS_HAL_TP_MAX_INCREMENT_VALUE, TP_FOR_NONE);
+                Os_TpSetCompare(coreId, OS_HAL_TP_MAX_INCREMENT_VALUE, TP_FOR_NONE);	/* PRQA S 1257 */ /* VL_Os_1257 */
             }
         }
         else
@@ -652,7 +687,7 @@ void Os_TpSupend(const Os_SCBType* pScb, Os_TpMonitoredType MonitoredType)
             {
                 pIcb->isrTpStatus = TP_SUSPEND;
                 Os_TpIsrUpsetTimeStamp(coreId, pIcb);
-                Os_TpSetCompare(coreId, OS_HAL_TP_MAX_INCREMENT_VALUE, TP_FOR_NONE);
+                Os_TpSetCompare(coreId, OS_HAL_TP_MAX_INCREMENT_VALUE, TP_FOR_NONE);	/* PRQA S 1257 */ /* VL_Os_1257 */
             }
         }
     }
@@ -800,9 +835,9 @@ void Os_TmProtResEnd(Os_CoreIdType coreId, ResourceType resId)
 /**
  * Time frame of task: frame check process
  */
-/* PRQA S 6030 ++ */ /* VL_MTR_Os_STMIF */
+/* PRQA S 6030, 1532 ++ */ /* VL_MTR_Os_STMIF, VL_QAC_OneFunRef */
 StatusType Os_TmProtTaskFrameChk(Os_TaskType taskId)
-/* PRQA S 6030 -- */
+/* PRQA S 6030, 1532 -- */
 {
     StatusType  osRet = E_OK;
     Os_TCBType* pTcb  = Os_TCB[taskId];
@@ -1146,7 +1181,7 @@ OS_LOCAL void Os_InitTaskTmProt(Os_TaskType osTaskId, const Os_TmProtCfgType* pT
 void Os_InitTmProt(Os_CoreIdType coreId)
 /* PRQA S 1532 -- */
 {
-    boolean TpCoreNeedInit              = Os_CfgTprot_Inf[coreId]; /* PRQA S 4461 */ /* VL_Os_4461 */
+    boolean TpCoreNeedInit              = Os_CfgTprot_Inf[coreId]; /* PRQA S 4461, 4440 */ /* VL_Os_4461, VL_Os_4440 */
     Os_TpMonitor[coreId].Os_TpMonitored = TP_FOR_NONE;
     Os_TpMonitor[coreId].Os_TpTimeStamp = 0u;
 
@@ -1194,9 +1229,9 @@ void Os_InitTmProt(Os_CoreIdType coreId)
 /**
  * Timing Protection call Protecthook
  */
-/* PRQA S 3673 ++ */ /* VL_QAC_3673 */
+/* PRQA S 3673, 6070 ++ */ /* VL_QAC_3673, VL_MTR_Os_STCAL */
 OS_LOCAL void Os_TpCallProtectHook(Os_SCBType* pScb, const Os_TpNodeType* Head, uint32 osWhoHook)
-/* PRQA S 3673 -- */
+/* PRQA S 3673, 6070 -- */
 {
     StatusType osErrType = E_OS_PROTECTION_LOCKED;
     if (TP_EXE == Head->TpNodeOpt)
@@ -1206,13 +1241,44 @@ OS_LOCAL void Os_TpCallProtectHook(Os_SCBType* pScb, const Os_TpNodeType* Head, 
 
 #if ((OS_SC4 == CFG_SC) && (CFG_TRUSTED_SYSTEM_SERVICE_MAX > 0U))
     Os_TrustedFuncTpDataDef* trustedFuncTp = &pScb->Os_TrustedFuncTp;
-    if (TRUE == trustedFuncTp->TrustedFuncTportDelayCall)
+    /* PRQA S 3415 ++ */ /* VL_Os_3415 */
+    if ((TRUE == trustedFuncTp->TrustedFuncTportDelayCall) &&
+        (TRUE == Os_TrustedFuncIsTpCaller(pScb, osWhoHook)))
+    /* PRQA S 3415 -- */
     {
         /* Time protection and delay processing are triggered in the trusted function */
         trustedFuncTp->TrustedFuncTporFlag    = TRUE;
         trustedFuncTp->TrustedFuncTporErrType = osErrType;
         trustedFuncTp->TrustedFuncWhoHook     = osWhoHook;
-        Os_TpSetCompare(pScb->SysCore, OS_HAL_TP_MAX_INCREMENT_VALUE, TP_FOR_NONE);
+
+        OS_HAL_DECLARE_CRITICAL();
+        OS_HAL_ENTRY_CRITICAL();
+        if (OS_TMPROT_HOOK_TASK == osWhoHook)
+        {
+            Os_TpClearNodeList(&(pScb->SysRunningTCB->taskTpHead));
+            pScb->SysRunningTCB->taskTpStatus = TP_READY;
+#if (CFG_STD_RESOURCE_MAX > 0)
+            /* The cleared list may contain resource lock nodes: reset occupancy. */
+            Os_ResReleaseOccupiedByTask(pScb->SysRunningTaskId);
+#endif
+        }
+        else
+        {
+            /* Inside the timing protection ISR: SysRunningIsrCat2Id
+             * points to that ISR. The monitored ISR is the one that was
+             * interrupted, OS_TMPROT_TARGET_ISR_OFFSET levels below. */
+            Os_IsrType  IsrId = pScb->SysIsrNestQueue[pScb->IntNestISR2 - OS_TMPROT_TARGET_ISR_OFFSET];
+            Os_ICBType* pIcb  = Os_ICB[IsrId];
+
+            Os_TpClearNodeList(&(pIcb->isrTpHead));
+            pIcb->isrTpStatus = TP_READY;
+#if (CFG_STD_RESOURCE_MAX > 0)
+            /* The cleared list may contain resource lock nodes: reset occupancy. */
+            Os_ResReleaseOccupiedByIsr(IsrId);
+#endif
+        }
+        Os_TpSetCompare(pScb->SysCore, OS_HAL_TP_MAX_INCREMENT_VALUE, TP_FOR_NONE);	/* PRQA S 1257 */ /* VL_Os_1257 */
+        OS_HAL_EXIT_CRITICAL();
     }
     else
 #endif
@@ -1244,7 +1310,7 @@ OS_LOCAL void Os_TpTaskCallProtectHook(Os_SCBType* pScb)
     }
     else
     {
-        Os_TpSetCompare(pScb->SysCore, OS_HAL_TP_MAX_INCREMENT_VALUE, TP_FOR_NONE);
+        Os_TpSetCompare(pScb->SysCore, OS_HAL_TP_MAX_INCREMENT_VALUE, TP_FOR_NONE);	/* PRQA S 1257 */ /* VL_Os_1257 */
     }
     return;
 }
@@ -1266,7 +1332,7 @@ OS_LOCAL void Os_TpIsrCallProtectHook(Os_SCBType* pScb)
     }
     else
     {
-        Os_TpSetCompare(pScb->SysCore, OS_HAL_TP_MAX_INCREMENT_VALUE, TP_FOR_NONE);
+        Os_TpSetCompare(pScb->SysCore, OS_HAL_TP_MAX_INCREMENT_VALUE, TP_FOR_NONE);	/* PRQA S 1257 */ /* VL_Os_1257 */
     }
     return;
 }
@@ -1289,7 +1355,7 @@ void Os_TmProtMainProc(void)
     {
     case TP_FOR_NONE:
         Os_TpMonitor[coreId].Os_TpTimeStamp += Os_Hal_TpGetTimePass(coreId);
-        Os_Hal_TpSetCompare(coreId, OS_HAL_TP_MAX_INCREMENT_VALUE);
+        Os_Hal_TpSetCompare(coreId, OS_HAL_TP_MAX_INCREMENT_VALUE);	/* PRQA S 1257 */ /* VL_Os_1257 */
         break;
 
     case TP_FOR_TASK:

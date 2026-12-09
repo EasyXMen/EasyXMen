@@ -76,6 +76,35 @@ extern StatusType Os_GetResource(Os_SCBType* pScb, ResourceType resId);
 extern StatusType Os_ReleaseResource(Os_SCBType* pScb, ResourceType resId);
 #define OS_STOP_SEC_CODE
 #include "Os_MemMap.h"
+
+#if ((TRUE == CFG_TIMING_PROTECTION_ENABLE) && (OS_SC4 == CFG_SC) && (CFG_TRUSTED_SYSTEM_SERVICE_MAX > 0U))
+#define OS_START_SEC_CODE
+#include "Os_MemMap.h"
+/**
+ * @brief              Resets the resource occupancy held by the given task
+ * @param[in]          taskId: Task Id.
+ * @synchronous        TRUE
+ * @reentrant          TRUE
+ * @trace              -
+ */
+extern void Os_ResReleaseOccupiedByTask(Os_TaskType taskId);
+#define OS_STOP_SEC_CODE
+#include "Os_MemMap.h"
+
+#define OS_START_SEC_CODE
+#include "Os_MemMap.h"
+/**
+ * @brief              Resets the resource occupancy held by the given ISR
+ * @param[in]          isrId: ISR Id.
+ * @synchronous        TRUE
+ * @reentrant          TRUE
+ * @trace              -
+ */
+extern void Os_ResReleaseOccupiedByIsr(Os_IsrType isrId);
+#define OS_STOP_SEC_CODE
+#include "Os_MemMap.h"
+#endif
+
 #endif /*CFG_RESOURCE_MAX > 0U*/
 
 #if (CFG_INTERNAL_RESOURCE_MAX > 0U)

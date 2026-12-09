@@ -36,6 +36,7 @@
 #include "Os_Mcu_Core.h"
 #include "Os_Mcu_Config.h"
 #include "Os_Mcu_Timer.h"
+#include "Os_Mcu_Irq.h"
 
 /*=======[E X T E R N A L   D A T A]=========================================*/
 
@@ -216,6 +217,10 @@ void Os_Hal_InitCPU(void)
     Os_Arch_InitSysTimer(OS_CORE_ID_0);
 #endif
 
+ #if (TRUE == CFG_TIMING_PROTECTION_ENABLE)
+      Os_Arch_InitTmProtTimer(OS_CORE_ID_0);
+  #endif
+
     /* OSM and OS_GetGlobalTime must stay available in every scalability class,
      * so the monitor timer is always initialized here; whether the OS takes
      * over the DWT cycle counter or merely adopts an already-running one is
@@ -230,4 +235,83 @@ void Os_Hal_InitCPU(void)
 }
 #define OS_STOP_SEC_CODE
 #include "Os_MemMap.h"
+
+#if (TRUE == CFG_TIMING_PROTECTION_ENABLE)
+#define OS_START_SEC_CODE
+#include "Os_MemMap.h"
+/******************************************************************************/
+/*
+ * Brief                <Disable All interrupt But Timing Protect interrupt>
+ * Service ID           <None>
+ * Sync/Async           <Synchronous>
+ * Reentrancy           <None Reentrant>
+ * param-Name[in]       <None>
+ * param-Name[out]      <None>
+ * param-Name[in/out]   <None>
+ * return               <None>
+ * PreCondition         <None>
+ * CallByAPI            <None>
+ * REQ ID               <None>
+ */
+/******************************************************************************/
+void Os_Hal_DisableAllInt_ButTimingProtInt(Os_CoreIdType CoreId) /* PRQA S 3006 */ /* MISRA Rule 4.3 */
+{
+    Os_IsrType           i;
+    const Os_IsrCfgType* pIsrCfg;
+    uint32               isrSrc;
+    Os_IsrType           idStartRange = Os_IsrIdRange[CoreId].AllIsr.IsrStart;
+    Os_IsrType           idEndRange   = Os_IsrIdRange[CoreId].AllIsr.IsrEnd;
+    for (i = idStartRange; i < idEndRange; i++)
+    {
+        pIsrCfg        = &Os_IsrCfg[i];
+        isrSrc = pIsrCfg->IsrSrc;
+        if (OS_ISR_LPIT0_Ch1_ADDR != isrSrc)
+        {
+            Os_Hal_DisableIntSource(isrSrc);
+            /* PRQA S 0303, 3345, 3442, 1252*/ /* VL_Os_0303 */ /* VL_Os_3345 */ /* VL_Os_3442 */ /* VL_Os_1252 */
+        }
+    }
+}
+#define OS_STOP_SEC_CODE
+#include "Os_MemMap.h"
+
+#define OS_START_SEC_CODE
+#include "Os_MemMap.h"
+/******************************************************************************/
+/*
+ * Brief                <Enable All interrupt But Timing Protect interrupt>
+ * Service ID           <None>
+ * Sync/Async           <Synchronous>
+ * Reentrancy           <None Reentrant>
+ * param-Name[in]       <None>
+ * param-Name[out]      <None>
+ * param-Name[in/out]   <None>
+ * return               <None>
+ * PreCondition         <None>
+ * CallByAPI            <None>
+ * REQ ID               <None>
+ */
+/******************************************************************************/
+void Os_Hal_EnableAllInt_ButTimingProtInt(Os_CoreIdType CoreId) /* PRQA S 3006 */ /* MISRA Rule 4.3 */
+{
+    Os_IsrType           i;
+    const Os_IsrCfgType* pIsrCfg;
+    uint32               isrSrc;
+    Os_IsrType           idStartRange = Os_IsrIdRange[CoreId].AllIsr.IsrStart;
+    Os_IsrType           idEndRange   = Os_IsrIdRange[CoreId].AllIsr.IsrEnd;
+
+    for (i = idStartRange; i < idEndRange; i++)
+    {
+        pIsrCfg        = &Os_IsrCfg[i];
+        isrSrc = pIsrCfg->IsrSrc;
+        if (OS_ISR_LPIT0_Ch1_ADDR != isrSrc)
+        {
+            Os_Hal_EnableIntSource(isrSrc);
+            /* PRQA S 0303, 3345, 3442, 1252*/ /* VL_Os_0303 */ /* VL_Os_3345 */ /* VL_Os_3442 */ /* VL_Os_1252 */
+        }
+    }
+}
+#define OS_STOP_SEC_CODE
+#include "Os_MemMap.h"
+#endif /* TRUE == CFG_TIMING_PROTECTION_ENABLE */
 

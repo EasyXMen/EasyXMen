@@ -31,6 +31,8 @@
 
 #include "Os_Arch_Define.h"
 #include "Os_Types.h"
+#include "Os_Arch_Processor.h"
+#include "Os_Cfg.h"
 
 /*=======[M A C R O S]========================================================*/
 
@@ -72,8 +74,85 @@
 /* Tp Timer Max value allowed */
 #define OS_HAL_TP_MAX_INCREMENT_VALUE        (0xFFFFFFFFUL)
 
-/*=======[T Y P E   D E F I N I T I O N S]====================================*/
+/* Timing protection timer channel of LPIT0. */
+#define OS_TP_LPIT_CHANNEL                    (1U)
 
+/** Peripheral LPIT0 base address */
+#define LPIT0_BASE                               (0x40037000u)
+/** Peripheral LPIT0 base pointer */
+#define LPIT0                                    ((LPIT_Type *)LPIT0_BASE)
+
+/* PCC - Peripheral instance base addresses */
+/** Peripheral PCC base address */
+#define PCC_BASE                                 (0x40065000u)
+/** Peripheral PCC base pointer */
+#define PCC                                      ((PCC_Type *)PCC_BASE)
+
+#define PCC_LPIT_INDEX                           (55)
+#define PCC_PCCn_CGC_MASK                        (0x40000000U)
+#define PCC_PCCn_PCS_MASK                        (0x7000000U)
+#define PCC_PCCn_PCS_SHIFT                       (24U)
+#define PCC_PCCn_PCS_WIDTH                       (3U)
+#define PCC_PCCn_PCS(x)                          (((uint32)(((uint32)(x)) << PCC_PCCn_PCS_SHIFT)) & PCC_PCCn_PCS_MASK)
+
+/* LPIT Module Control Register (MCR, offset 0x8) */
+#define LPIT_MCR_M_CEN_MASK                      (0x1U)
+#define LPIT_MCR_SW_RST_MASK                     (0x2U)
+#define LPIT_MCR_DOZE_EN_MASK                    (0x4U)
+#define LPIT_MCR_DBG_EN_MASK                     (0x8U)
+
+#define LPIT_MSR_TIFn_MASK(n)                    ((uint32)((uint32)1U << (uint32)(n)))
+
+#define LPIT_MIER_TIEn_MASK(n)                   ((uint32)((uint32)1U << (uint32)(n)))
+
+#define LPIT_SETTEN_SET_T_EN_MASK(n)             ((uint32)((uint32)1U << (uint32)(n)))
+
+#define LPIT_CLRTEN_CLR_T_EN_MASK(n)             ((uint32)((uint32)1U << (uint32)(n)))
+
+/* LPIT Timer Control Register (TCTRLn, offset 0x28 + n*0x10) */
+#define LPIT_TCTRL_T_EN_MASK                     (0x1U)
+#define LPIT_TCTRL_CHAIN_MASK                    (0x2U)
+#define LPIT_TCTRL_MODE_MASK                     (0xCU)
+#define LPIT_TCTRL_MODE_SHIFT                    (2U)
+#define LPIT_TCTRL_MODE(x)                       (((uint32)(((uint32)(x)) << LPIT_TCTRL_MODE_SHIFT)) & LPIT_TCTRL_MODE_MASK)
+#define LPIT_TCTRL_TSOT_MASK                     (0x10000U)
+#define LPIT_TCTRL_TSOI_MASK                     (0x20000U)
+#define LPIT_TCTRL_TROT_MASK                     (0x40000U)
+#define LPIT_TCTRL_TRG_SRC_MASK                  (0x800000U)
+
+#define Os_TmProtFaultProc()
+
+/*=======[T Y P E   D E F I N I T I O N S]====================================*/
+typedef uint32 Os_Hal_TpType;
+
+/** LPIT - Size of Registers Arrays */
+#define LPIT_CHANNEL_COUNT                       4u
+
+/** LPIT - Register Layout Typedef */
+typedef struct {
+  uint32 VERID;                               /**< Version ID, offset: 0x0 */
+  uint32 PARAM;                               /**< Parameter, offset: 0x4 */
+  uint32 MCR;                                 /**< Module Control, offset: 0x8 */
+  uint32 MSR;                                 /**< Module Status, offset: 0xC */
+  uint32 MIER;                                /**< Module Interrupt Enable, offset: 0x10 */
+  uint32 SETTEN;                              /**< Set Timer Enable, offset: 0x14 */
+  uint32 CLRTEN;                              /**< Clear Timer Enable, offset: 0x18 */
+  uint8 RESERVED_0[4];                        /* offset: 0x1C */
+  struct {                                    /* offset: 0x20, array step: 0x10 */
+    uint32 TVAL;                              /**< Timer Value, array offset: 0x0 */
+    uint32 CVAL;                              /**< Current Timer Value, array offset: 0x4 */
+    uint32 TCTRL;                             /**< Timer Control, array offset: 0x8 */
+    uint32 RESERVED_1;                        /* array offset: 0xC */
+  } CHANNEL[LPIT_CHANNEL_COUNT];
+} LPIT_Type;
+
+/** PCC - Size of Registers Arrays */
+#define PCC_PCCn_COUNT                           116u
+
+/** PCC - Register Layout Typedef */
+typedef struct {
+   uint32 PCCn[PCC_PCCn_COUNT];              /**< PCC Reserved Register 0..PCC CMP0 Register, array offset: 0x0, array step: 0x4 */
+} PCC_Type;
 /*=======[I N T E R N A L   D A T A]==========================================*/
 
 /*=======[E X T E R N A L   F U N C T I O N   D E C L A R A T I O N S]========*/

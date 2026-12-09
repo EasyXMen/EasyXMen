@@ -389,7 +389,7 @@ extern void EventResponseTimeHook(Os_TaskType taskId, Os_EventMaskType eventMask
 #define OS_START_SEC_CODE
 #include "Os_MemMap.h"
 /* PRQA S 1753 ++ */ /* VL_Os_1753 */
-extern void EventResponseRateHook(Os_TaskType taskId, Os_EventMaskType eventMask, uint16 respNum);
+extern void EventResponseRateHook(Os_TaskType taskId, Os_EventMaskType eventMask);
 /* PRQA S 1753 -- */
 #define OS_STOP_SEC_CODE
 #include "Os_MemMap.h"

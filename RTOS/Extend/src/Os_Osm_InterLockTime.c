@@ -96,7 +96,7 @@ void Os_InterMonitorInit(Os_CoreIdType coreId)
  * Insert the Interrupt Lock Monitor Node to TopTable.
  */
 /* PRQA S 3450,3673 ++ */ /* VL_Os_3450,VL_QAC_3673 */
-static void Os_TopTableInsert(Os_InterRecordType* InsertNode)
+OS_LOCAL void Os_TopTableInsert(Os_InterRecordType* InsertNode)
 /* PRQA S 3450,3673 -- */
 {
     Os_SCBType*                 pScb            = Os_GetCurrentContext();

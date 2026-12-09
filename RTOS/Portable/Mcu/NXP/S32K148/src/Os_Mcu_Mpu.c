@@ -30,6 +30,7 @@
 /*=======[I N C L U D E S]===================================================*/
 #include "Os_Mcu_Mpu.h"
 #include "Os_Arch_Processor.h"
+#include "Os_Arch_Trap.h"
 #include "Os_Appl_CfgData.h"
 #include "Os_Task_CfgData.h"
 /*=======[V E R S I O N  C H E C K]==========================================*/
@@ -38,28 +39,9 @@
 
 /*=======[E X T E R N A L   D A T A]=========================================*/
 #if (TRUE == CFG_MEMORY_PROTECTION_ENABLE)
-/* Address space of kernel view. */
-#define OS_START_SEC_CONFIG_DATA_UNSPECIFIED
-#include "Os_MemMap.h"
-CONST(Os_MemProtKnCfgType, OS_CONST)
-Os_MemProtKnAddrCfg = {{
-    /*Code*/
-    (uint8*)OS_FLASH_START,
-    (uint8*)OS_FLASH_END,
-    /*Data*/
-    /* PRQA S 0306 ++*/ /* MISRA Rule 11.4 */
-    (uint8*)OS_SRAM_START,
-    (uint8*)OS_SRAM_END,
-    (uint8*)PERIPHERAL_START,
-    (uint8*)PERIPHERAL_END,
-    /* PRQA S 0306 --*/ /* MISRA Rule 11.4 */
-}};
-#define OS_STOP_SEC_CONFIG_DATA_UNSPECIFIED
-#include "Os_MemMap.h"
-
 #define OS_START_SEC_VAR_CLONE_16
 #include "Os_MemMap.h"
-static VAR(Os_ApplicationType, OS_VAR) Os_ArchMpCurAppId = INVALID_OSAPPLICATION;
+static VAR(Os_ApplicationType, OS_VAR) Os_ArchMpCurAppId;
 #define OS_STOP_SEC_VAR_CLONE_16
 #include "Os_MemMap.h"
 
@@ -75,7 +57,7 @@ static FUNC(void, OS_CODE) Os_ArchMpuEnable(void);
 #include "Os_MemMap.h"
 #define OS_START_SEC_CODE
 #include "Os_MemMap.h"
-static FUNC(void, OS_CODE) Os_ArchMpuDisable(void);
+FUNC(void, OS_CODE) Os_Mcu_MpuDisable(void);
 #define OS_STOP_SEC_CODE
 #include "Os_MemMap.h"
 
@@ -151,35 +133,37 @@ FUNC(void, OS_CODE) Os_ArchMpDefaultConfigSwitch(void)
 /******************************************************************************/
 FUNC(void, OS_CODE) Os_Hal_InitKnMemMap(void)
 {
-    Os_ArchMpuDisable();
+    Os_Mcu_MpuDisable();
     /* 0:Background */
-    OS_REG32(OS_MPU_RGDAAC0_ADDR) = (OS_MPU_AP_RWX_NONE | OS_MPU_M23_AP_RW);
+    OS_ARCH_REG32(OS_MPU_RGDAAC0_ADDR) = (OS_MPU_AP_RWX_NONE | OS_MPU_M23_AP_RW);
 
     /* 1:FLASH,FlexNVM */
-    OS_REG32(OS_MPU_RGDAAC1_ADDR)    = (OS_MPU_AP_RX_NONE | OS_MPU_M23_AP_RW);
-    OS_REG32(OS_MPU_RGD1_WORD0_ADDR) = OS_FLASH_START;
-    OS_REG32(OS_MPU_RGD1_WORD1_ADDR) = OS_FLEXNVM_END;
-    OS_REG32(OS_MPU_RGD1_WORD3_ADDR) = OS_MPU_REGION_ENABLE;
+    OS_ARCH_REG32(OS_MPU_RGDAAC1_ADDR)    = (OS_MPU_AP_RWX_RX | OS_MPU_M23_AP_RW);
+    OS_ARCH_REG32(OS_MPU_RGD1_WORD0_ADDR) = OS_FLASH_START;
+    OS_ARCH_REG32(OS_MPU_RGD1_WORD1_ADDR) = OS_FLASH_END;
+    OS_ARCH_REG32(OS_MPU_RGD1_WORD3_ADDR) = OS_MPU_REGION_ENABLE;
 
     /* 2:FlexRAM,SRAM */
-    OS_REG32(OS_MPU_RGDAAC2_ADDR)    = (OS_MPU_AP_RWX_NONE | OS_MPU_M23_AP_RW);
-    OS_REG32(OS_MPU_RGD2_WORD0_ADDR) = (uint32)OS_FLEXRAM_START;
-    OS_REG32(OS_MPU_RGD2_WORD1_ADDR) = (uint32)OS_SRAM_END;
-    OS_REG32(OS_MPU_RGD2_WORD3_ADDR) = OS_MPU_REGION_ENABLE;
+    OS_ARCH_REG32(OS_MPU_RGDAAC2_ADDR)    = (OS_MPU_AP_RWX_NONE | OS_MPU_M23_AP_RW);
+    OS_ARCH_REG32(OS_MPU_RGD2_WORD0_ADDR) = (uint32)OS_SRAM_START;
+    OS_ARCH_REG32(OS_MPU_RGD2_WORD1_ADDR) = (uint32)OS_SRAM_END;
+    OS_ARCH_REG32(OS_MPU_RGD2_WORD3_ADDR) = OS_MPU_REGION_ENABLE;
 
     /* 3:Peripheral */
-    OS_REG32(OS_MPU_RGDAAC3_ADDR)    = (OS_MPU_AP_RWX_RWX | OS_MPU_M23_AP_RW);
-    OS_REG32(OS_MPU_RGD3_WORD0_ADDR) = (uint32)PERIPHERAL_START;
-    OS_REG32(OS_MPU_RGD3_WORD1_ADDR) = (uint32)PERIPHERAL_END;
-    OS_REG32(OS_MPU_RGD3_WORD3_ADDR) = OS_MPU_REGION_ENABLE;
+    OS_ARCH_REG32(OS_MPU_RGDAAC3_ADDR)    = (OS_MPU_AP_RWX_RWX | OS_MPU_M23_AP_RW);
+    OS_ARCH_REG32(OS_MPU_RGD3_WORD0_ADDR) = (uint32)PERIPHERAL_START;
+    OS_ARCH_REG32(OS_MPU_RGD3_WORD1_ADDR) = (uint32)PERIPHERAL_END;
+    OS_ARCH_REG32(OS_MPU_RGD3_WORD3_ADDR) = OS_MPU_REGION_ENABLE;
 
-    /* 4:APP CODE*/
-    OS_REG32(OS_MPU_RGDAAC4_ADDR)    = (OS_MPU_AP_RX_RX | OS_MPU_M23_AP_RW);
-    OS_REG32(OS_MPU_RGD4_WORD0_ADDR) = (uint32)OS_CODE_START;
-    OS_REG32(OS_MPU_RGD4_WORD1_ADDR) = (uint32)OS_CODE_END;
-    OS_REG32(OS_MPU_RGD4_WORD3_ADDR) = OS_MPU_REGION_ENABLE;
+   /* 4:APP CODE*/
+   OS_ARCH_REG32(OS_MPU_RGDAAC4_ADDR)    = (OS_MPU_AP_RWX_NONE | OS_MPU_M23_AP_RW);
+   OS_ARCH_REG32(OS_MPU_RGD4_WORD0_ADDR) = (uint32)OS_APP_CODE_START;
+   OS_ARCH_REG32(OS_MPU_RGD4_WORD1_ADDR) = (uint32)OS_APP_CODE_END;
+   OS_ARCH_REG32(OS_MPU_RGD4_WORD3_ADDR) = OS_MPU_REGION_ENABLE;
 
     Os_ArchMpuEnable();
+
+    Os_ArchMpCurAppId = INVALID_OSAPPLICATION;
 }
 #define OS_STOP_SEC_CODE
 #include "Os_MemMap.h"
@@ -204,7 +188,7 @@ FUNC(void, OS_CODE) Os_Hal_InitKnMemMap(void)
 static FUNC(void, OS_CODE) Os_ArchMpuEnable(void)
 {
     /* Enable Global MPU,Clear Slave Port Error */
-    OS_REG32(OS_MPU_CESR_ADDR) |= OS_MPU_VALID_BIT;
+    OS_ARCH_REG32(OS_MPU_CESR_ADDR) = OS_MPU_VALID_BIT;
     OS_ARCH_DSYNC();
     OS_ARCH_ISYNC();
 }
@@ -228,12 +212,12 @@ static FUNC(void, OS_CODE) Os_ArchMpuEnable(void)
  * REQ ID               <None>
  */
 /******************************************************************************/
-static FUNC(void, OS_CODE) Os_ArchMpuDisable(void)
+FUNC(void, OS_CODE) Os_Mcu_MpuDisable(void)
 {
     OS_ARCH_DSYNC();
     OS_ARCH_ISYNC();
     /* Disable Global MPU,Clear Slave Port Error */
-    OS_REG32(OS_MPU_CESR_ADDR) &= (~OS_MPU_VALID_BIT);
+    OS_ARCH_REG32(OS_MPU_CESR_ADDR) &= (~OS_MPU_VALID_BIT);
     OS_ARCH_DSYNC();
     OS_ARCH_ISYNC();
 }
@@ -260,37 +244,37 @@ static FUNC(void, OS_CODE) Os_ArchMpuDisable(void)
 /******************************************************************************/
 static FUNC(void, OS_CODE) Os_ArchMpuTaskSwitch(TaskType TaskId, ApplicationType HostAppId)
 {
-    Os_ArchMpuDisable();
+    Os_Mcu_MpuDisable();
     /* Task Data */
-    OS_REG32(OS_MPU_RGDAAC5_ADDR)    = (OS_MPU_AP_RWX_RWX | OS_MPU_M23_AP_RW);
-    OS_REG32(OS_MPU_RGD5_WORD0_ADDR) = (uint32)Os_TaskDAddr[TaskId].TaskAddrStart;
-    OS_REG32(OS_MPU_RGD5_WORD1_ADDR) = (uint32)Os_TaskDAddr[TaskId].TaskAddrEnd;
-    OS_REG32(OS_MPU_RGD5_WORD3_ADDR) = OS_MPU_REGION_ENABLE;
+    OS_ARCH_REG32(OS_MPU_RGDAAC5_ADDR)    = (OS_MPU_AP_RWX_RWX | OS_MPU_M23_AP_RW);
+    OS_ARCH_REG32(OS_MPU_RGD5_WORD0_ADDR) = (uint32)Os_TaskDAddr[TaskId].TaskAddrStart;
+    OS_ARCH_REG32(OS_MPU_RGD5_WORD1_ADDR) = (uint32)Os_TaskDAddr[TaskId].TaskAddrEnd;
+    OS_ARCH_REG32(OS_MPU_RGD5_WORD3_ADDR) = OS_MPU_REGION_ENABLE;
     if (Os_ArchMpCurAppId != HostAppId)
     {
         /* Application All Code */
         if (Os_App_CAddr[HostAppId].AppAddrEnd - Os_App_CAddr[HostAppId].AppAddrStart > 0)
         {
-            OS_REG32(OS_MPU_RGDAAC6_ADDR)    = (OS_MPU_AP_RX_RX | OS_MPU_M23_AP_RW);
-            OS_REG32(OS_MPU_RGD6_WORD0_ADDR) = (uint32)Os_App_CAddr[HostAppId].AppAddrStart;
-            OS_REG32(OS_MPU_RGD6_WORD1_ADDR) = ((uint32)Os_App_CAddr[HostAppId].AppAddrEnd);
-            OS_REG32(OS_MPU_RGD6_WORD3_ADDR) = OS_MPU_REGION_ENABLE;
+            OS_ARCH_REG32(OS_MPU_RGDAAC6_ADDR)    = (OS_MPU_AP_RX_RX | OS_MPU_M23_AP_RW);
+            OS_ARCH_REG32(OS_MPU_RGD6_WORD0_ADDR) = (uint32)Os_App_CAddr[HostAppId].AppAddrStart;
+            OS_ARCH_REG32(OS_MPU_RGD6_WORD1_ADDR) = ((uint32)Os_App_CAddr[HostAppId].AppAddrEnd);
+            OS_ARCH_REG32(OS_MPU_RGD6_WORD3_ADDR) = OS_MPU_REGION_ENABLE;
         }
         else
         {
-            OS_REG32(OS_MPU_RGDAAC6_ADDR) = (OS_MPU_AP_RX_NONE | OS_MPU_M23_AP_RW);
+            OS_ARCH_REG32(OS_MPU_RGDAAC6_ADDR) = (OS_MPU_AP_RX_NONE | OS_MPU_M23_AP_RW);
         }
         /* Application Private Data */
         if (Os_AppPriDataAddr[HostAppId].AppAddrEnd - Os_AppPriDataAddr[HostAppId].AppAddrStart > 0)
         {
-            OS_REG32(OS_MPU_RGDAAC7_ADDR)    = (OS_MPU_AP_RWX_RWX | OS_MPU_M23_AP_RW);
-            OS_REG32(OS_MPU_RGD7_WORD0_ADDR) = (uint32)Os_AppPriDataAddr[HostAppId].AppAddrStart;
-            OS_REG32(OS_MPU_RGD7_WORD1_ADDR) = ((uint32)Os_AppPriDataAddr[HostAppId].AppAddrEnd);
-            OS_REG32(OS_MPU_RGD7_WORD3_ADDR) = OS_MPU_REGION_ENABLE;
+            OS_ARCH_REG32(OS_MPU_RGDAAC7_ADDR)    = (OS_MPU_AP_RWX_RWX | OS_MPU_M23_AP_RW);
+            OS_ARCH_REG32(OS_MPU_RGD7_WORD0_ADDR) = (uint32)Os_AppPriDataAddr[HostAppId].AppAddrStart;
+            OS_ARCH_REG32(OS_MPU_RGD7_WORD1_ADDR) = ((uint32)Os_AppPriDataAddr[HostAppId].AppAddrEnd);
+            OS_ARCH_REG32(OS_MPU_RGD7_WORD3_ADDR) = OS_MPU_REGION_ENABLE;
         }
         else
         {
-            OS_REG32(OS_MPU_RGDAAC7_ADDR) = (OS_MPU_AP_RWX_NONE | OS_MPU_M23_AP_RW);
+            OS_ARCH_REG32(OS_MPU_RGDAAC7_ADDR) = (OS_MPU_AP_RWX_NONE | OS_MPU_M23_AP_RW);
         }
     }
     Os_ArchMpCurAppId = HostAppId;
@@ -382,14 +366,28 @@ void Os_Hal_MemProtIsrMap(Os_IsrType isrId, Os_ApplicationType appId)
  * REQ ID               <None>
  */
 /******************************************************************************/
-uint8 Os_ArchGetFault(void)
+uint32 Os_Mcu_GetFault(void)
 {
-    if ((OS_REG32(OS_MPU_CESR_ADDR) & OS_MPU_SPERR_BIT) != 0u)
+    uint32 errFlag;
+    uint32 mpErrFlag = (OS_ARCH_REG32(OS_MPU_CESR_ADDR) & OS_MPU_SPERR_BIT);
+
+    uint32 faultStatus = OS_REG_SCB_CFSR;
+
+    uint32 pspValue;
+    uint32 xpsrValue = 0U;
+    OS_ASM("mrs %0, xpsr" : "=r"(xpsrValue));
+
+    /* mpu and cpu exception reg do not report this error because peripherals are not on the bus */
+    if ((mpErrFlag != 0u) || ((faultStatus == 0u) && ((xpsrValue & 0xFu) == 0x3u)))
     {
-        return E_NOT_OK;
+        errFlag = E_NOT_OK;
+    }
+    else
+    {
+        errFlag = E_OK;
     }
 
-    return E_OK;
+    return errFlag;
 }
 #define OS_STOP_SEC_CODE
 #include "Os_MemMap.h"

@@ -32,15 +32,28 @@
 #include "Os_Osm_CfgData.h"
 
 /*=======[M A C R O S]========================================================*/
+#if (TRUE == CFG_EVENT_RESPONSE_TIME_HOOK) /* PRQA S 3332 */ /* VL_Os_3332 */
+/* PRQA S 3472 ++ */                                         /* VL_Os_3472 */
+#define OS_EVENT_RESPONSE_TIME_HOOK(taskId, eventMask, respTime) EventResponseTimeHook(taskId, eventMask, respTime)
+/* PRQA S 3472 -- */
+#else
+#define OS_EVENT_RESPONSE_TIME_HOOK(taskId, eventMask, respTime)
+#endif
+
+#if (TRUE == CFG_EVENT_RESPONSE_RATE_HOOK) /* PRQA S 3332 */ /* VL_Os_3332 */
+/* PRQA S 3472 ++ */                                         /* VL_Os_3472 */
+#define OS_EVENT_RESPONSE_RATE_HOOK(taskId, eventMask) EventResponseRateHook(taskId, eventMask)
+/* PRQA S 3472 -- */
+#else
+#define OS_EVENT_RESPONSE_RATE_HOOK(taskId, eventMask)
+#endif
 
 /*=======[E X T E R N A L   D A T A]==========================================*/
 
 /*=======[E X T E R N A L   F U N C T I O N   D E C L A R A T I O N S]========*/
-/* PRQA S 3332 ++ */ /* VL_Os_3332 */
-#if ((TRUE == CFG_EVENT_RESPONSE_TIME_MONITOR) || (TRUE == CFG_EVENT_RESPONSE_RATE_MONITOR))
+#if (TRUE == CFG_EVENT_RESPONSE_TIME_MONITOR) /* PRQA S 3332 */ /* VL_Os_3332 */
 #define OS_START_SEC_CODE
 #include "Os_MemMap.h"
-/* PRQA S 3332 -- */
 /**
  * @brief          The service is used to initialize the event monitor.
  * @param[in]      TaskID: The id of task.
@@ -57,29 +70,14 @@ extern void Os_InitMonitorEvent(Os_TaskType TaskID);
 #define OS_START_SEC_CODE
 #include "Os_MemMap.h"
 /**
- * @brief          The service is used to get the response time.
- * @param[in]      TaskID: The id of task.
- * @param[in]      Mask: The event mask value of task.
- * @reentrant      FALSE
- * @synchronous    FALSE
- * @trace          -
- */
-extern void Os_MonitorEventResponseTime(Os_TaskType TaskID, Os_EventMaskType Mask);
-#define OS_STOP_SEC_CODE
-#include "Os_MemMap.h"
-
-#define OS_START_SEC_CODE
-#include "Os_MemMap.h"
-/**
  * @brief          The service is used to get the end time for monitoring
  *                 event response time.
  * @param[in]      TaskID: The id of task.
- * @param[in]      Mask: The event mask value of task.
  * @reentrant      FALSE
  * @synchronous    FALSE
  * @trace          -
  */
-extern void Os_MonitorEventEndTime(Os_TaskType TaskID, Os_EventMaskType Mask);
+extern void Os_MonitorEventEndTime(Os_TaskType TaskID);
 #define OS_STOP_SEC_CODE
 #include "Os_MemMap.h"
 
@@ -95,36 +93,6 @@ extern void Os_MonitorEventEndTime(Os_TaskType TaskID, Os_EventMaskType Mask);
  * @trace          -
  */
 extern void Os_MonitorEventStartTime(Os_TaskType TaskID, Os_EventMaskType Mask);
-#define OS_STOP_SEC_CODE
-#include "Os_MemMap.h"
-#endif
-
-#if (TRUE == CFG_EVENT_RESPONSE_RATE_MONITOR) /* PRQA S 3332 */ /* VL_Os_3332 */
-#define OS_START_SEC_CODE
-#include "Os_MemMap.h"
-/**
- * @brief          The service is used to add the response number.
- * @param[in]      TaskID: The id of task.
- * @param[in]      Mask: The event mask value of task.
- * @reentrant      FALSE
- * @synchronous    FALSE
- * @trace          -
- */
-extern void Os_AddEventResponseNum(Os_TaskType TaskID, Os_EventMaskType Mask);
-#define OS_STOP_SEC_CODE
-#include "Os_MemMap.h"
-
-#define OS_START_SEC_CODE
-#include "Os_MemMap.h"
-/**
- * @brief          The service is used to monitor the response number.
- * @param[in]      TaskID: The id of task.
- * @param[in]      Mask: The event mask value of task.
- * @reentrant      FALSE
- * @synchronous    FALSE
- * @trace          -
- */
-extern void Os_MonitorEventResponseRate(Os_TaskType TaskID, Os_EventMaskType Mask);
 #define OS_STOP_SEC_CODE
 #include "Os_MemMap.h"
 #endif

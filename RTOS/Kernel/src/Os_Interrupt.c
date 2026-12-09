@@ -789,8 +789,6 @@ StatusType ClearPendingInterrupt(ISRType ISRID)
 #include "Os_MemMap.h"
 
 #if ((OS_SC3 == CFG_SC) || (OS_SC4 == CFG_SC))
-#define OS_START_SEC_CODE
-#include "Os_MemMap.h"
 /**
  * Internal implementation of OS service:EnableAllInterrupts
  */
@@ -825,11 +823,7 @@ OS_LOCAL_INLINE OS_ALWAYS_INLINE StatusType Os_DisableAllCountCheck(const Os_SCB
 
     return err;
 }
-#define OS_STOP_SEC_CODE
-#include "Os_MemMap.h"
 
-#define OS_START_SEC_CODE
-#include "Os_MemMap.h"
 /**
  * Internal implementation of OS service:ResumeAllInterrupts
  */
@@ -867,11 +861,7 @@ OS_LOCAL_INLINE OS_ALWAYS_INLINE StatusType Os_SuspendAllCountCheck(const Os_SCB
 
     return err;
 }
-#define OS_STOP_SEC_CODE
-#include "Os_MemMap.h"
 
-#define OS_START_SEC_CODE
-#include "Os_MemMap.h"
 /**
  * Internal implementation of OS service:ResumeOSInterrupts
  */
@@ -909,8 +899,6 @@ OS_LOCAL_INLINE OS_ALWAYS_INLINE StatusType Os_SuspendOSCountCheck(const Os_SCBT
 
     return err;
 }
-#define OS_STOP_SEC_CODE
-#include "Os_MemMap.h"
 #endif
 
 #define OS_START_SEC_CODE
@@ -1078,23 +1066,23 @@ void Os_SuspendAllInterrupts(Os_SCBType* pScb) /* PRQA S 1505 */ /* VL_Os_1505 *
             }
         }
 
+        Os_Hal_DisableAllInt_ButTimingProtInt(pScb->SysCore);
 #if (CFG_INTERRUPT_MONITOR_ENABLE == TRUE) /* PRQA S 3332*/ /* VL_Os_3332*/
         if (TRUE == pScb->InterInitFlag)
         {
             Os_InterMonitorStartRecord(OS_ALL_SUSPEND);
         }
 #endif
-        Os_Hal_DisableAllInt_ButTimingProtInt(pScb->SysCore);
     }
 #else
     {
+        pScb->SaveAllIntNested = Os_Hal_SuspendInt();
 #if (CFG_INTERRUPT_MONITOR_ENABLE == TRUE) /* PRQA S 3332 */ /* VL_Os_3332 */
         if (TRUE == pScb->InterInitFlag)
         {
             Os_InterMonitorStartRecord(OS_ALL_SUSPEND);
         }
 #endif
-        pScb->SaveAllIntNested = Os_Hal_SuspendInt();
     }
 #endif
     pScb->SuspendAllCount++;
@@ -1309,8 +1297,6 @@ ISRType GetISRID(void)
 #endif
 
 #if (TRUE == CFG_STACK_CHECK)
-#define OS_START_SEC_CODE
-#include "Os_MemMap.h"
 /**
  * enter ISR Stack Monitor
  */
@@ -1339,11 +1325,7 @@ OS_LOCAL_INLINE OS_ALWAYS_INLINE void Os_EnterISR1StackMonitor(const Os_SCBType*
 
     Os_StackMonitor(stackPtr);
 }
-#define OS_STOP_SEC_CODE
-#include "Os_MemMap.h"
 
-#define OS_START_SEC_CODE
-#include "Os_MemMap.h"
 /**
  * enter ISR Stack Monitor
  */
@@ -1364,12 +1346,8 @@ OS_LOCAL_INLINE OS_ALWAYS_INLINE void Os_EnterISR2StackMonitor(const Os_SCBType*
 
     Os_StackMonitor(stackPtr);
 }
-#define OS_STOP_SEC_CODE
-#include "Os_MemMap.h"
 #endif
 
-#define OS_START_SEC_CODE
-#include "Os_MemMap.h"
 /**
  * exit ISR2
  */
@@ -1394,7 +1372,7 @@ OS_LOCAL_INLINE OS_ALWAYS_INLINE void Os_ExitISR2SwitchTask(Os_SCBType* pScb) /*
         if (pScb->SysAppId != pScb->SysRunningAppId)
         {
             Os_ApplicationType appId = Os_TaskCfg[pScb->SysRunningTaskId].ObjAppCfg->HostApp;
-            Os_Hal_MemProtTaskMap(pScb->SysRunningTaskId, appId); /* PRQA S 1520 */ /* VL_Os_1520 */
+            Os_Hal_MemProtTaskMap(pScb->SysRunningTaskId, appId); /* PRQA S 1520, 1431, 4424 */ /* VL_Os_1520, VL_Os_1431, VL_Os_4424 */
         }
         else
         {
@@ -1407,12 +1385,8 @@ OS_LOCAL_INLINE OS_ALWAYS_INLINE void Os_ExitISR2SwitchTask(Os_SCBType* pScb) /*
 #endif
     }
 }
-#define OS_STOP_SEC_CODE
-#include "Os_MemMap.h"
 
 #if (TRUE == CFG_TIMING_PROTECTION_ENABLE)
-#define OS_START_SEC_CODE
-#include "Os_MemMap.h"
 OS_LOCAL_INLINE OS_ALWAYS_INLINE void Os_TprotTerminateIsr(Os_SCBType* pScb)
 {
     /* PRQA S 3442 ++ */ /* VL_Os_3442 */
@@ -1427,13 +1401,9 @@ OS_LOCAL_INLINE OS_ALWAYS_INLINE void Os_TprotTerminateIsr(Os_SCBType* pScb)
         }
     }
 }
-#define OS_STOP_SEC_CODE
-#include "Os_MemMap.h"
 #endif
 
 #if (TRUE == CFG_MEMORY_PROTECTION_ENABLE)
-#define OS_START_SEC_CODE
-#include "Os_MemMap.h"
 /**
  * Memory Protection for ISR
  */
@@ -1444,15 +1414,13 @@ OS_LOCAL_INLINE OS_ALWAYS_INLINE void Os_MemProtIsrMap(Os_SCBType* pScb, Os_IsrT
     if (pScb->SysAppId != pScb->SysRunningAppId)
     {
         Os_ApplicationType appId = Os_IsrCfg[isrId].ObjAppCfg->HostApp;
-        Os_Hal_MemProtIsrMap(isrId, appId); /* PRQA S 1520 */ /* VL_Os_1520 */
+        Os_Hal_MemProtIsrMap(isrId, appId); /* PRQA S 1520, 1431, 4424 */ /* VL_Os_1520, VL_Os_1431, VL_Os_4424 */
     }
     else
     {
         Os_Hal_MemProtKernelMap(); /* PRQA S 2743 */ /* VL_Os_2743 */
     }
 }
-#define OS_STOP_SEC_CODE
-#include "Os_MemMap.h"
 #endif
 
 #define OS_START_SEC_CODE
@@ -1573,6 +1541,10 @@ void Os_ExitISR2(Os_IsrType isrId)
     Os_TmProtIsrEnd(coreId, pScb->SysRunningIsrCat2Id, TP_EXE);
 #endif
 
+#if (TRUE == CFG_TIMING_PROTECTION_ENABLE)
+    Os_TprotTerminateIsr(pScb);
+#endif
+
 #if (TRUE == CFG_INT_NEST_ENABLE)
     if (0U == pScb->IntNestISR2)
 #endif
@@ -1640,10 +1612,6 @@ void Os_ExitISR2(Os_IsrType isrId)
     /* PRQA S 4543, 4523, 3762, 1277 -- */
     /* PRQA S 1821, 4532, 4544, 4542 -- */
     /* PRQA S 3138, 3141 -- */
-
-#if (TRUE == CFG_TIMING_PROTECTION_ENABLE)
-    Os_TprotTerminateIsr(pScb);
-#endif
 
 #if (TRUE == CFG_STACK_CHECK)
     Os_StackMonitor(pScb->SystemStack);

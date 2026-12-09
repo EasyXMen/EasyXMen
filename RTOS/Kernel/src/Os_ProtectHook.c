@@ -732,9 +732,9 @@ OS_LOCAL void Os_ProtHookTerminateIsrC2(StatusType errType, Os_SCBType* pScb)
     {
         /* PRQA S 2743, 3442, 0306, 3678, 1006 ++ */ /* VL_Os_2743, VL_Os_3442, VL_Os_0306, VL_Os_3678, VL_Os_1006 */
         /* PRQA S 1520, 1021, 1512, 1513, 1753 ++ */ /* VL_Os_1520, VL_Os_1021, VL_Os_1512, VL_Os_1513, VL_Os_1753 */
-        /* PRQA S 4424, 1431 ++ */ /* VL_Os_4424, VL_Os_1431 */
+        /* PRQA S 4424, 1431, 3138 ++ */ /* VL_Os_4424, VL_Os_1431, VL_Os_3138 */
         OS_HAL_ISR2_EPILOGUE(RunIsrId);
-        /* PRQA S 4424, 1431 -- */ 
+        /* PRQA S 4424, 1431, 3138 -- */ 
         /* PRQA S 1520, 1021, 1512, 1513, 1753 -- */
         /* PRQA S 2743, 3442, 0306, 3678, 1006 -- */
     }
@@ -743,9 +743,9 @@ OS_LOCAL void Os_ProtHookTerminateIsrC2(StatusType errType, Os_SCBType* pScb)
     {
         /* PRQA S 2743, 3442, 0306 ++ */       /* VL_Os_2743, VL_Os_3442, VL_Os_0306 */
         /* PRQA S 3678, 1006, 1021 ++ */       /* VL_Os_3678, VL_Os_1006, VL_Os_1021 */
-        /* PRQA S 1520, 1753, 1512, 1513 ++ */ /* VL_Os_1520, VL_Os_1753, VL_Os_1512, VL_Os_1513 */
+        /* PRQA S 1520, 1753, 1512, 1513, 3138 ++ */ /* VL_Os_1520, VL_Os_1753, VL_Os_1512, VL_Os_1513, VL_Os_3138 */
         OS_HAL_ISR2_EPILOGUE(pScb->SysRunningIsrCat2Id);
-        /* PRQA S 1520, 1753, 1512, 1513 -- */
+        /* PRQA S 1520, 1753, 1512, 1513, 3138 -- */
         /* PRQA S 3678, 1006, 1021 -- */
         /* PRQA S 2743, 3442, 0306 -- */
     }

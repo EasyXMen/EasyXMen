@@ -63,7 +63,7 @@ OS_LOCAL boolean Os_StackMonitorCheck(const Os_StackPtrType StackPtr, Os_StackDa
  * Internal Implementation of Os_SillStack Interface
  */
 /* PRQA S 3450 ++ */ /* VL_Os_3450 */
-static void Os_FillStackByte(Os_StackPtrType StackPtr, Os_StackDataType GuardSize)
+OS_LOCAL void Os_FillStackByte(Os_StackPtrType StackPtr, Os_StackDataType GuardSize)
 /* PRQA S 3450 -- */
 {
     Os_StackDataType CheckLoop = 0U;
@@ -262,3 +262,4 @@ uint8 Os_CalcStackUsageLevel(const Os_StackType* stack)
 #endif
 
 /*=======[E N D   O F   F I L E]==============================================*/
+/* PRQA S 0553 EOF */ /* VL_QAC_UnUsedFiles */

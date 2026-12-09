@@ -1890,25 +1890,13 @@ typedef struct
     volatile Os_TimerTickType totalTicks;
 } Os_MonitorTimerType;
 
-/* PRQA S 3332 ++ */ /* VL_Os_3332*/
-#if ((TRUE == CFG_EVENT_RESPONSE_TIME_MONITOR) || (TRUE == CFG_EVENT_RESPONSE_RATE_MONITOR))
-/* PRQA S 3332 -- */
-
-typedef uint8 Os_EventCountType;
-
+#if (TRUE == CFG_EVENT_RESPONSE_TIME_MONITOR) /* PRQA S 3332 */ /* VL_Os_3332 */
 typedef struct
 {
     Os_EventMaskType eventMask;
-#if (TRUE == CFG_EVENT_RESPONSE_TIME_MONITOR)
     Os_TimerTickType eventStartResponseTime;
-    Os_TimerTickType eventEndResponseTime;
-    Os_TimerTickType eventResponseTime;
-#endif
-#if (TRUE == CFG_EVENT_RESPONSE_RATE_MONITOR)
-    uint16 eventResponseNum;
-#endif
+    boolean          eventSetFlag;
 } Os_EventMonitorType;
-
 #endif
 
 #if (CFG_INTERRUPT_MONITOR_ENABLE == TRUE) /* PRQA S 3332 */ /* VL_Os_3332 */

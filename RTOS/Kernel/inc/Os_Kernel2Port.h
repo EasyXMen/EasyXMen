@@ -22,8 +22,8 @@
  **
  ***********************************************************************************************************************/
 
-#ifndef OS_PORT_H
-#define OS_PORT_H
+#ifndef OS_KERNEL2PORT_H
+#define OS_KERNEL2PORT_H
 
 /* =================================================== inclusions =================================================== */
 #include "Os_Hal_Compiler.h"
@@ -238,6 +238,6 @@ static inline OS_ALWAYS_INLINE Os_ProtectionTerminateObjType
 
 #endif
 
-#endif /* OS_PORT_H*/
+#endif /* OS_KERNEL2PORT_H*/
 
 /*=======[E N D   O F   F I L E]==============================================*/

@@ -550,9 +550,9 @@ void Os_FaultSaveInformation(StatusType errType, uint8 recordMode)
 /**
  * Getter function for the exception context.
  */
-/* PRQA S 1503, 3006 ++ */ /* VL_QAC_NoUsedApi, VL_Os_3006 */
+/* PRQA S 1503, 3006, 3408 ++ */ /* VL_QAC_NoUsedApi, VL_Os_3006, VL_Os_3408 */
 StatusType Os_GetExceptionContext(Os_ExceptionContextRefType context)
-/* PRQA S 1503, 3006 -- */
+/* PRQA S 1503, 3006, 3408 -- */
 {
     /* PRQA S 2742, 2880, 3138, 2741, 3141 ++ */ /* VL_Os_PlatformDef */
     /* PRQA S 1006 ++ */                         /* VL_Os_1006 */
@@ -581,7 +581,7 @@ StatusType Os_GetExceptionContext(Os_ExceptionContextRefType context)
         *context = Os_HalContextExceptionContext[Os_GetCoreIdLocal()];
     }
 
-    OS_HAL_EXIT_KERNEL(); /* PRQA S 3138, 3141, 2743 */ /* VL_Os_PlatformNoDef */ /* VL_Os_2743*/
+    OS_HAL_EXIT_KERNEL(); /* PRQA S 1006, 3138, 3141, 2743 */ /* VL_Os_PlatformNoDef */ /* VL_Os_2743, VL_Os_1006*/
 
     return err;
 }
@@ -593,9 +593,9 @@ StatusType Os_GetExceptionContext(Os_ExceptionContextRefType context)
 /**
  * Setter function for the exception context.
  */
-/* PRQA S 1503, 3006 ++ */ /* VL_QAC_NoUsedApi, VL_Os_3006 */
+/* PRQA S 1503, 3006, 3408 ++ */ /* VL_QAC_NoUsedApi, VL_Os_3006, VL_Os_3408 */
 StatusType Os_SetExceptionContext(const Os_ExceptionContextType* context)
-/* PRQA S 1503, 3006 -- */
+/* PRQA S 1503, 3006, 3408 -- */
 {
     /* PRQA S 2742, 2880, 3138, 2741, 3141 ++ */ /* VL_Os_PlatformDef */
     /* PRQA S 1006 ++ */                         /* VL_Os_1006 */
@@ -624,7 +624,7 @@ StatusType Os_SetExceptionContext(const Os_ExceptionContextType* context)
         Os_HalContextExceptionContext[Os_GetCoreIdLocal()] = *context;
     }
 
-    OS_HAL_EXIT_KERNEL(); /* PRQA S 3138, 3141, 2743 */ /* VL_Os_PlatformNoDef */ /* VL_Os_2743*/
+    OS_HAL_EXIT_KERNEL(); /* PRQA S 3138, 3141, 2743, 1006 */ /* VL_Os_PlatformNoDef */ /* VL_Os_2743, VL_Os_1006 */
 
     return err;
 }

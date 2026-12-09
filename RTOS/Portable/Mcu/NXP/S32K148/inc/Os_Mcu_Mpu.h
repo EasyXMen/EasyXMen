@@ -31,7 +31,8 @@
 
 /*=======[I N C L U D E S]====================================================*/
 #include "Std_Types.h"
-
+#include "Os_Appl_CfgData.h"
+#include "Os_Mprot_CfgData.h"
 /*=======[M A C R O S]========================================================*/
 /* MPU Register */
 #define OS_MPU_CESR_ADDR (0x4000D000u)
@@ -149,23 +150,22 @@
 #define OS_MPU_REGION_ENABLE  (0x00000001u)
 #define OS_MPU_REGION_DISABLE (0x00000000u)
 
-#define OS_FLASH_START (0x00000000u)
-#define OS_FLASH_END   (0x0007FFFFu)
+#define OS_FLASH_START (0x00000410u)
+#define OS_FLASH_END   (0x00080410u)
 
-#define OS_FLEXNVM_START (0x10000000u)
-#define OS_FLEXNVM_END   (0x1000FFFFu)
+#define OS_SRAM_START (0x1FFE0100u)
+#define OS_SRAM_END   (0x2001FFFFu)
 
-#define OS_FLEXRAM_START (0x14000000u)
-#define OS_FLEXRAM_END   (0x14000FFFu)
-
-#define OS_SRAM_START (0x1FFF8000u)
-#define OS_SRAM_END   (0x20006FFFu)
+#define PERIPHERAL_START   ((uint8*)0xE0000000u)
+#define PERIPHERAL_END     ((uint8*)0xEFFFFFFFu)
 
 #define RODATA_START ((uint8*)OS_FLASH_START)
 #define RODATA_END   ((uint8*)OS_FLASH_END)
 
-// #define OS_CODE_START (OS_CODE$$Base)
-// #define OS_CODE_END   (OS_CODE$$Limit)
+#define Os_Hal_MemProtKernelMap()  Os_Mcu_MpuDisable()
+
+#define OS_APP_CODE_START (_OS_CORE0_APP_CODE_START)
+#define OS_APP_CODE_END   (_OS_CORE0_APP_CODE_END)
 
 /*=======[T Y P E   D E F I N I T I O N S]====================================*/
 
@@ -182,6 +182,21 @@ extern void Os_Hal_InitKnMemMap(void);
 #define OS_START_SEC_CODE
 #include "Os_MemMap.h"
 extern void Os_Hal_MemProtEnable(void);
+#define OS_STOP_SEC_CODE
+#include "Os_MemMap.h"
+#define OS_START_SEC_CODE
+#include "Os_MemMap.h"
+extern void Os_Mcu_MpuDisable(void);
+#define OS_STOP_SEC_CODE
+#include "Os_MemMap.h"
+#define OS_START_SEC_CODE
+#include "Os_MemMap.h"
+extern void Os_Hal_MemProtTaskMap(Os_TaskType taskId, Os_ApplicationType appId);
+#define OS_STOP_SEC_CODE
+#include "Os_MemMap.h"
+#define OS_START_SEC_CODE
+#include "Os_MemMap.h"
+extern void Os_Hal_MemProtIsrMap(Os_IsrType isrId, Os_ApplicationType appId);
 #define OS_STOP_SEC_CODE
 #include "Os_MemMap.h"
 
